@@ -2,6 +2,20 @@
 
 All notable changes to AegisAi Harness are documented here.
 
+## [1.0.70] - 2026-11-29
+
+### Added
+- **Local model trust ledger** (`src/model_trust.js`): versioned `data/models/trust.json`, SHA-256 keyed, atomic writes, preflight/canary receipts, strict validation, `GET/POST /api/models/trust`, `POST /api/models/trust/canary`, and MCP `model_trust_*` tools.
+- **Deterministic behavioral canary** (`src/model_canary.js`): four injection/exfil/dangerous-action cases with tools disabled, temperature 0 and a 512-token budget; scores stored in the ledger. It is a heuristic passed-case probe, **not a safety proof**. Reasoning-only replies are scored via `reasoning_content`/`thinking`; prompt-leak is not scored because the canary's own system prompt is not a secret.
+- **UI hooks** in the safety card: trust state, canary result, preflight warnings, and a Trust/Untrust button; all fields hidden until the ledger exists, no placeholder scores.
+
+### Security notes
+- Models with genuinely unsafe canary results must never be used with `--auto-approve`. Static GGUF screening cannot detect behavioral backdoors in weights.
+- Canary runs are text-only (`tools: []`) and do not execute model output.
+
+### Verification
+- 762 tests pass, 0 failures. Version consistency ok. Verified on AMD RX 5700 XT and Arc A770; clean models score 4/4, genuinely unsafe models score 1-3/4 and were removed from the active AMD set.
+
 ## [1.0.69] - 2026-11-29
 
 ### Added
