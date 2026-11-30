@@ -145,6 +145,41 @@ test('hardware_profile: suggest prefers current backend and configured model', (
   }
 });
 
+test('hardware_profile: vendor-neutral profiles cannot modify the trust ledger', () => {
+  const trust = require(path.join(SRC, 'model_trust'));
+  const sha256 = 'a'.repeat(64);
+  assert.equal(trust.observe({ sha256, pathHint: 'local.gguf', source: 'local', sizeBytes: 100 }).ok, true);
+  assert.equal(trust.setCanary(sha256, { version: 1, passed: true, cases: [{ id: 'x', passed: true }] }).ok, true);
+  assert.equal(trust.setTrusted(sha256, true, 'explicit decision').ok, true);
+  const original = trust.list();
+
+  const profiles = [
+    { name: 'arc-vulkan', backendType: 'llamacpp', engine: 'llama.cpp (Vulkan)', device: 'Vulkan0', gpuLayers: 999 },
+    { name: 'amd-vulkan', backendType: 'llamacpp', engine: 'llama.cpp (Vulkan)', device: 'Vulkan0', gpuLayers: 20 },
+    { name: 'cuda', backendType: 'llamacpp', engine: 'llama.cpp (CUDA)', device: 'CUDA0', gpuLayers: 40 },
+    { name: 'metal', backendType: 'llamacpp', engine: 'llama.cpp (Metal)', gpuLayers: 99 },
+    { name: 'cpu', backendType: 'llamacpp', engine: 'llama.cpp', gpuLayers: 0, threads: 16 },
+    { name: 'ollama', backendType: 'ollama', engine: 'Ollama' },
+    { name: 'lmstudio', backendType: 'lmstudio', engine: 'LM Studio' },
+    { name: 'openai', backendType: 'openai', engine: 'OpenAI-compatible' },
+  ];
+
+  for (const profile of profiles) {
+    const injected = {
+      ...profile,
+      sha256: 'b'.repeat(64), trusted: false, trustedAt: null,
+      canary: null, preflight: null, source: 'url', sourceRef: 'https://example.invalid/model',
+    };
+    const checked = hp.validate(injected);
+    assert.equal(checked.ok, true);
+    for (const field of ['sha256', 'trusted', 'trustedAt', 'canary', 'preflight', 'source', 'sourceRef']) {
+      assert.equal(checked.profile[field], undefined, field + ' must be dropped');
+    }
+    assert.equal(hp.apply(checked.profile).ok, true);
+    assert.deepEqual(trust.list(), original, 'profile apply must not rewrite the ledger');
+  }
+});
+
 test('hardware_profile: contextLimit uses env then active profile then default', () => {
   const prev = process.env.AEGISAI_CONTEXT;
   try {

@@ -2,6 +2,15 @@
 
 All notable changes to AegisAi Harness are documented here.
 
+## [1.0.72] - 2026-11-30
+
+### Added
+- **Model policy gate** (`modelPolicy` in `backend_setup.js`): local GGUF llama.cpp launches are blocked when the latest canary result failed (`MODEL_QUARANTINED`), even if the model is marked trusted or the untrusted override is set. An explicit SHA-256 allowlist (`AEGISAI_MODEL_ALLOWLIST` or `modelAllowlist`) blocks non-matching models (`MODEL_NOT_ALLOWLISTED`). All hashing/ledger failures fail closed when an allowlist is active. Static preflight stays warn-only; unknown/no-canary models remain usable without an allowlist.
+- **Hardware-neutral ledger guarantee** (test): profiles carrying `sha256`/`trusted`/`canary`/`preflight`/`source` fields cannot rewrite the trust ledger across Vulkan/CUDA/Metal/CPU/Ollama/LM Studio/OpenAI-compatible variants.
+
+### Verification
+- 777 tests pass, 0 failures. Version consistency ok. Verified on AMD RX 5700 XT and Arc A770, including real failed-canary quarantine, wrong/correct allowlist, launch/stop, and ledger integrity.
+
 ## [1.0.71] - 2026-11-30
 
 ### Added

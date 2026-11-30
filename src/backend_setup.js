@@ -115,6 +115,58 @@ function backendUrl(type, url) {
   return String(DEFAULT_URLS[t] || getUrl() || '').replace(/\/$/, '');
 }
 
+// Model policy: quarantine models with a failed canary, and optionally enforce
+// an explicit SHA-256 allowlist. Applies only to local GGUF llama.cpp launches;
+// other backends and non-GGUF paths are unaffected.
+const SHA_RE = /^[a-f0-9]{64}$/i;
+function parseAllowlist(opts) {
+  opts = opts || {};
+  const raw = [];
+  if (opts.modelAllowlist != null) {
+    if (Array.isArray(opts.modelAllowlist)) raw.push(...opts.modelAllowlist);
+    else raw.push(opts.modelAllowlist);
+  }
+  if (process.env.AEGISAI_MODEL_ALLOWLIST) raw.push(process.env.AEGISAI_MODEL_ALLOWLIST);
+  const hashes = new Set();
+  let active = false;
+  for (const value of raw) {
+    const sha = String(value == null ? '' : value).trim().toLowerCase();
+    if (!sha) continue;
+    active = true;
+    if (SHA_RE.test(sha)) hashes.add(sha);
+  }
+  return { active, hashes };
+}
+async function modelPolicy(type, opts) {
+  opts = opts || {};
+  const policy = {
+    applies: false, sha256: null, trusted: false, canary: null,
+    quarantined: false, allowlisted: false, allowlistActive: false,
+  };
+  const t = normalizeBackendType(type);
+  const model = opts.model ? String(opts.model) : '';
+  if (t !== 'llamacpp' || !/\.gguf$/i.test(model) || !fs.existsSync(model)) return policy;
+  policy.applies = true;
+  const allow = parseAllowlist(opts);
+  policy.allowlistActive = allow.active;
+  try {
+    const shards = require('./model_fit').shardFiles(path.resolve(model));
+    policy.sha256 = (await require('./gguf_preflight').hashShards(shards)).sha256;
+    const record = require('./model_trust').get(policy.sha256);
+    if (record) {
+      policy.trusted = record.trusted === true;
+      policy.canary = record.canary || null;
+    }
+    policy.quarantined = !!(policy.canary && policy.canary.passed === false);
+    policy.allowlisted = !allow.active || (!!policy.sha256 && allow.hashes.has(policy.sha256));
+  } catch (e) {
+    policy.error = String(e.message || e);
+    // Fail closed if an allowlist is configured; otherwise leave the model usable.
+    policy.allowlisted = !allow.active;
+  }
+  return policy;
+}
+
 async function resolveAsset(patterns) {
   const res = await fetch(RELEASES_API, { signal: AbortSignal.timeout(10000), headers: { 'User-Agent': 'aegisai-harness', Accept: 'application/vnd.github+json' } });
   if (!res.ok) throw new Error('llama.cpp release lookup failed: HTTP ' + res.status);
@@ -211,6 +263,20 @@ async function ensure(type, opts) {
   let output = '';
   let installed = hasBinary(s.binary);
 
+  // Fail closed before any install/start: a failed canary quarantines the
+  // model even if it is marked trusted or the untrusted override is set.
+  // An active allowlist requires a matching SHA-256. Static preflight stays
+  // warn-only; an unknown canary is not a quarantine.
+  const policy = await modelPolicy(s.type, opts);
+  if (policy.quarantined) {
+    return { ok: false, error: 'model quarantined: latest canary did not pass all cases',
+      code: 'MODEL_QUARANTINED', modelPolicy: policy, type: s.type, url };
+  }
+  if (policy.allowlistActive && !policy.allowlisted) {
+    return { ok: false, error: 'model not allowlisted: sha256 is not in AEGISAI_MODEL_ALLOWLIST',
+      code: 'MODEL_NOT_ALLOWLISTED', modelPolicy: policy, type: s.type, url };
+  }
+
   if (opts.install) {
     if (offline) return { ok: false, error: 'install disabled in offline mode' };
     if (!installed) {
@@ -251,7 +317,8 @@ async function ensure(type, opts) {
     running = await healthy(s.type, url, 1500);
   }
   return { ok: running, type: s.type, installed, running, started, url, output: output.slice(-2000),
-    harnessOwned: isHarnessOwned(s.type, url), preflight, error: running ? null : 'backend did not become healthy at ' + url };
+    harnessOwned: isHarnessOwned(s.type, url), preflight, modelPolicy: policy,
+    error: running ? null : 'backend did not become healthy at ' + url };
 }
 
 async function ensureFromProfile(profile, opts) {
@@ -286,4 +353,4 @@ async function dispatch(name, args) {
   if (name === 'backend_ensure') return ensure(args.type, args);
   throw new Error('unknown backend_setup tool: ' + name);
 }
-module.exports = { SPECS, BACKEND_DIR, resolveAsset, downloadBackend, spec, knownPaths, binaryPath, hasBinary, healthy, launchArgs, status, plan, ensure, ensureFromProfile, tools, dispatch, isHarnessOwned, trackOwned, startOwned, stopOwned, stopOwnedChildren, stopOwnedChildrenSync };
+module.exports = { SPECS, BACKEND_DIR, resolveAsset, downloadBackend, spec, knownPaths, binaryPath, hasBinary, healthy, launchArgs, status, plan, ensure, ensureFromProfile, tools, dispatch, isHarnessOwned, trackOwned, startOwned, stopOwned, stopOwnedChildren, stopOwnedChildrenSync, modelPolicy };
