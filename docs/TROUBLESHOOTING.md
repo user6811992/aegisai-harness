@@ -10,6 +10,21 @@ The configured backend is not reachable. Check `GET /api/backends` and
 `http://127.0.0.1:1234/v1/models` (LM Studio). The error message now names the
 backend and URL it tried.
 
+## Model launch returns `MODEL_QUARANTINED` or `MODEL_NOT_ALLOWLISTED`
+
+A local GGUF launch was blocked by the model policy gate. See
+[docs/MODEL_POLICY.md](./MODEL_POLICY.md) for full semantics. In short:
+
+- `MODEL_QUARANTINED`: the latest canary for this SHA-256 failed. Marking the
+  model trusted or setting `AEGISAI_ALLOW_UNTRUSTED_MODEL=1` does not clear it.
+  Re-run a passing canary on the same model to replace the failed record.
+- `MODEL_NOT_ALLOWLISTED`: `AEGISAI_MODEL_ALLOWLIST` (or a per-call
+  `modelAllowlist`) is set and the model's combined SHA-256 is not in it.
+  Allowlisting never overrides a failed canary — quarantine is checked first.
+- Both gates apply only to local `.gguf` `llama.cpp` launches. Static
+  preflight stays warn-only, and an unknown model with no canary is allowed
+  when no allowlist is configured.
+
 ## Node.js is missing or `.js` files open in Notepad
 
 AegisAi Harness is a Node.js application. **Neither the Windows installer nor the npm package installs Node.js.**

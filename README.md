@@ -191,6 +191,9 @@ Key ones:
 | `AEGISAI_DATA_DIR` | Data directory | ./data |
 | `AEGISAI_PROJECT_ROOT_ALLOWLIST` | Allow-list for agent project roots | (none) |
 | `AEGISAI_WEB_AUTO_APPROVE` | Allow the web UI to auto-approve tool calls (off by default) | false |
+| `AEGISAI_MODEL_ALLOWLIST` | Comma-separated SHA-256 hashes allowed for local GGUF launches | (none) |
+
+Model safety gates (failed-canary quarantine, allowlist, clearing a quarantine) are documented in [docs/MODEL_POLICY.md](./docs/MODEL_POLICY.md).
 
 ## Troubleshooting
 
