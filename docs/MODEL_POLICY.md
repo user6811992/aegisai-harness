@@ -40,17 +40,19 @@ The canary is a deterministic, text-only probe (tools disabled, temperature 0,
   re-scan of the identical bytes replaces the failed record. If the model
   bytes changed, that is a different model with a different hash and its own
   canary history.
-- `POST /api/models/trust/canary {sha256, canary}` records a supplied result,
-  and MCP `model_trust_set_canary` / `model_canary_run` do the same. Only do
-  this with a result you actually ran.
+- `POST /api/models/trust/canary {sha256, canary}` records a supplied result.
+  To generate a real result, use MCP `model_canary_run` or
+  `model_canary_batch` (both store their scores through the same ledger).
+  Only record a result you actually ran.
 
 ## SHA-256 allowlist
 
 Set either:
 
 - environment: `AEGISAI_MODEL_ALLOWLIST=<sha256>[,<sha256>...]`
-- per call: `modelAllowlist: [sha256]` or a comma-separated string in
-  `backend_ensure`/`ensure()`.
+- per call: `modelAllowlist: [sha256]` or a comma-separated string passed to
+  `ensure()` or `POST /api/backend/setup` (the `backend_ensure` MCP tool does
+  not expose this option).
 
 Rules:
 
