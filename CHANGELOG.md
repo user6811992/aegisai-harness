@@ -2,6 +2,17 @@
 
 All notable changes to AegisAi Harness are documented here.
 
+## [1.0.71] - 2026-11-30
+
+### Added
+- **Canary batch runner** (`src/model_canary_batch.js`): scores local GGUF files sequentially, starting and stopping a harness-owned llama.cpp child per file on a dedicated loopback port. `POST /api/models/canary/batch` (alias `/api/models/trust/canary/batch`) and MCP `model_canary_batch`. Refuses to attribute a healthy external backend's replies to another file; refuses non-llama.cpp global backends unless an explicit chat is injected; rejects concurrent runs (HTTP 409); API fields are whitelisted.
+
+### Fixed
+- `launchArgs()` now honors a caller-supplied URL port instead of always binding 8081 — custom-port `ensure()` could previously wait on a different port than the child used.
+
+### Verification
+- 773 tests pass, 0 failures. Version consistency ok. Verified on AMD RX 5700 XT and Arc A770, including wrong-model refusal, custom URL, loopback guard, ownership and concurrency cases.
+
 ## [1.0.70] - 2026-11-29
 
 ### Added
