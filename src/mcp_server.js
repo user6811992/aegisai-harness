@@ -28,6 +28,7 @@ function toolsList() {
   out.push(...require('./hardware_profile').tools());
   out.push(...require('./model_trust').tools());
   out.push(...require('./model_canary').tools());
+  out.push(...require('./model_canary_batch').tools());
   out.push(...require('./model_registry').tools());
   out.push(...require('./optional_modules').tools());
   out.push(...require('./verification_cert').tools());
@@ -111,6 +112,10 @@ async function callTool(name, args) {
   if (name.startsWith('model_trust')) return { content: [{ type: 'text', text: JSON.stringify(require('./model_trust').dispatch(name, args)) }] };
   if (name === 'model_canary_run') {
     const r = await require('./model_canary').dispatch(name, args);
+    return { content: [{ type: 'text', text: JSON.stringify(r) }], isError: r.ok === false };
+  }
+  if (name === 'model_canary_batch') {
+    const r = await require('./model_canary_batch').dispatch(name, args);
     return { content: [{ type: 'text', text: JSON.stringify(r) }], isError: r.ok === false };
   }
   if (name.startsWith('model_registry_')) return { content: [{ type: 'text', text: JSON.stringify(require('./model_registry').dispatch(name, args)) }] };

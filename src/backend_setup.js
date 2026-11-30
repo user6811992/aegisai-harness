@@ -182,6 +182,14 @@ async function plan(type) {
 
 function launchArgs(s, opts) {
   const args = s.start.args.slice();
+  // A caller-supplied URL must decide the listen port; otherwise ensure()
+  // waits on one port while the child listens on the hardcoded default.
+  const requested = opts && opts.url ? String(opts.url) : '';
+  const port = requested.match(/:(\d+)(?:\/|$)/);
+  if (port) {
+    const flag = args.indexOf('--port');
+    if (flag !== -1) args[flag + 1] = port[1];
+  }
   if (s.type === 'llamacpp') {
     if (!opts.model) return null;
     args.unshift('-m', String(opts.model));

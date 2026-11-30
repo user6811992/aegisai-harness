@@ -660,6 +660,22 @@ async function main() {
           sendJson(res, updated.ok ? 200 : 400, updated);
           return;
         }
+        if (req.method === 'POST' && (req.url.split('?')[0] === '/api/models/canary/batch' || req.url.split('?')[0] === '/api/models/trust/canary/batch')) {
+          const parsed = await readJson(req);
+          const clean = { manageBackend: true };
+          for (const key of ['root', 'roots', 'dir', 'models', 'limit', 'context', 'maxTokens', 'timeoutMs', 'url']) {
+            if (parsed && parsed[key] !== undefined) clean[key] = parsed[key];
+          }
+          const roots = Array.isArray(clean.roots) ? clean.roots : (clean.root ? [clean.root] : (clean.dir ? [clean.dir] : []));
+          const models = Array.isArray(clean.models) ? clean.models : [];
+          if ((!roots.length && !models.length) || roots.some((r) => typeof r !== 'string') || models.some((m) => typeof m !== 'string')) {
+            sendJson(res, 400, { ok: false, error: 'root, roots, dir, or models is required' });
+            return;
+          }
+          const r = await require('./model_canary_batch').run(clean);
+          sendJson(res, r && r.busy ? 409 : 200, r);
+          return;
+        }
         if (req.method === 'POST' && req.url.split('?')[0] === '/api/export') {
           const parsed = await readJson(req);
           const sid = parsed.sessionId || 'default';

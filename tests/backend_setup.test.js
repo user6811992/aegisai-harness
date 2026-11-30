@@ -55,6 +55,15 @@ test('backend_setup: hardware profile fields become llama-server args', () => {
   assert.equal(bs.launchArgs(s, {}), null);
 });
 
+test('backend_setup: custom URL port reaches launch args', () => {
+  const s = bs.spec('llamacpp');
+  const args = bs.launchArgs(s, { model: 'm.gguf', url: 'http://127.0.0.1:8090' });
+  assert.ok(args.includes('8090'), 'requested port must be used');
+  assert.ok(!args.includes('8081'), 'default port must not be used when URL specifies one');
+  const def = bs.launchArgs(s, { model: 'm.gguf' });
+  assert.ok(def.includes('8081'));
+});
+
 test('backend_setup: profile auto-restart guards non-llamacpp and missing model', async () => {
   const skip1 = await bs.ensureFromProfile({ backendType: 'ollama', model: 'x' }, {});
   assert.equal(skip1.skipped, true);
