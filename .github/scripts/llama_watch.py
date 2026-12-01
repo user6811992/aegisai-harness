@@ -22,10 +22,10 @@ def clean(value):
     return html.escape(text.strip()[:200])
 
 def main():
-    releases = json.load(open(sys.argv[1]))
-    advisories = json.load(open(sys.argv[2]))
+    releases = json.load(open(sys.argv[1], encoding='utf-8'))
+    advisories = json.load(open(sys.argv[2], encoding='utf-8'))
     pinned = sys.argv[3] if len(sys.argv) > 3 else ''
-    pinned_release = json.load(open(sys.argv[4])) if len(sys.argv) > 4 else {}
+    pinned_release = json.load(open(sys.argv[4], encoding='utf-8')) if len(sys.argv) > 4 else {}
     cutoff = pinned_release.get('published_at') if isinstance(pinned_release, dict) else None
     pin_match = re.match(r'^b(\d+)$', pinned)
     pinned_num = int(pin_match.group(1)) if pin_match else None
