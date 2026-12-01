@@ -44,16 +44,22 @@ jobs:
           # other fetch failures remain fatal.
           if [ -z "$PINNED_BUILD" ]; then
             echo '{}' > "$pinned_release"
-          elif "${CURL[@]}" "$API/repos/$REPO/releases/tags/$PINNED_BUILD" > "$pinned_release"; then
-            :
           else
-            status=$?
-            if [ "$status" -ne 22 ]; then exit "$status"; fi
-            echo '{}' > "$pinned_release"
+            # No -f here: we need the HTTP status. Only 404 means missing build.
+            status=$(curl -sSL --max-time 30 --retry 3 \
+              -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+              --write-out '%{http_code}' --output "$pinned_release" \
+              "$API/repos/$REPO/releases/tags/$PINNED_BUILD")
+            if [ "$status" = '404' ]; then
+              echo '{}' > "$pinned_release"
+            elif [ "$status" != '200' ]; then
+              echo "::error::pinned release fetch failed with HTTP $status"
+              exit 1
+            fi
           fi
           python3 - "$releases" "$advisories" "$PINNED_BUILD" "$pinned_release" <<'PY' > summary.md
 import html, json, re, sys
-pat = re.compile(r'cve-|cwe-|gguf|parser|sanitiz|overread|overflow|bounds|out.of.bounds|crash|uaf|use.after.free|double.free|null.pointer|denial.of.service|memory.safety|security', re.I)
+pat = re.compile(r'cve-|cwe-|ghsa-|vulnerab|heap.buffer.overflow|use.after.free|out.of.bounds|integer overflow|double free|null pointer|denial of service|sanitiz|memory safety|(?:fix|patch|correct|repair)[^\n]{0,60}(?:gguf|parser)|(?:gguf|parser)[^\n]{0,60}(?:fix|patch|correct|repair)', re.I)
 def clean(s):
     s = re.sub(r'https?://\S+', '[url]', str(s))
     return html.escape(s.strip()[:200])
