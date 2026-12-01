@@ -358,3 +358,28 @@ See also: `ROADMAP.md` (phased backlog), `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md
 | mobius/kunlun_k200 + ChargerLAB teardown | Research only | KL1 XPU, 16 GB HBM, Linux kernel driver + PaddlePaddle; vendor contacted for firmware/driver access |
 | Multi-model llama.cpp slots | Deferred | Router backend exists; memory-bound on 8 GB VRAM |
 | CUDA validation | Blocked | GTX 1660 Super PnP Code 12 prevents NVML/CUDA use |
+
+---
+
+## Research scan 2026-11-30 (user-supplied accounts + reverse-skill search)
+
+All entries are **research/attribution only — no source vendored**. Licenses are from the GitHub API at scan time; verify before any adaptation. Our rules stay: local-only by default, network/heavy features opt-in and disabled offline, hardware-neutral, clean-room only.
+
+| Source | What it is | Fit / status |
+|---|---|---|
+| ggml-org/llama.cpp (136.8k★, MIT), whisper.cpp (55.7k★, MIT), ggml (16.3k★, MIT) | Upstream inference stack we already consume as official prebuilt binaries / MIT submodule | **Already integrated.** Track upstream releases for GGUF parser/CVE fixes; keep the pinned commit current. `whisper.cpp` is a candidate opt-in ASR backend; no source vendoring. |
+| opensetlabs/openset-llm (2.9k★, MIT) | CPU-only GGUF inference, OpenAI-compatible server, Linux x86-64 AVX-512/AVX2, 8 GB RAM, ~17-20 t/s on a 27B model | **High fit for the hardware matrix.** Direct comparison target for the Acemagic 11900H CPU fallback; never a default backend on our Windows hosts. Evaluation only. |
+| erkamyaman/safe-anything (931★, MIT), rea-games (597★, MIT), rust-anything (12.1k★, Apache-2.0) | Rust security scanner (110 rules, 9 languages, MCP), clean-room game RE with frame-by-frame equivalence + GAME.md, verified Rust migration | **High fit as patterns.** Mirrors our vuln_scan/tool_guardrails, clean-room replay/verification, and code_intelligence work. Read-only study; no code copied. |
+| aicodeking/leanrea (5.0k★, MIT) | 8 KB skill replacing a 207-tool REA MCP layer with plain CLI tools; 38% faster, 35% cheaper | **High fit.** Already in our research queue; reinforces the lean-skill approach over tool bloat. Pattern only. |
+| zhaoxuya520/reverse-skill (45.5k★, MIT, PowerShell) | RE/authorized-pentest skill router: AI routing, on-demand toolchain bootstrap, self-evolving knowledge base | Medium fit. Routing/knowledge-base pattern useful; PowerShell + network bootstrap are outside our local-first default. Opt-in research only. |
+| rohitg00/agentmemory (30.7k★, Apache-2.0) | Persistent memory across sessions/agents, benchmark-driven, supports OpenCode | Medium fit. Compare against our memory/consolidation modules; license-compatible for study, no vendoring. |
+| quixiai/nvdriver (1.7k★, MIT), laserRMT (241★, Apache-2.0), QuixiDesk (121★, MIT) | Clean-room Rust Linux NVIDIA kernel driver; rank-reduction quant method; local desktop | Medium fit, mostly out of scope (Linux kernel / Windows-first harness). Relevant to hardware-neutral RE and quant research; already on our radar. Read-only. |
+| copilotkit (39.1k★ main repo, MIT) + AG-UI / generative UI family | Frontend stack and agent UI protocol for React/Angular/Mobile | Low-medium fit. Our web UI is local Preact; useful protocol ideas only, no dependency. |
+| mvanhorn/last30days-skill (78.2k★, MIT), cli-printing-press (5.1k★, MIT) | Network research skill across Reddit/X/YouTube/HN; offline-capable CLI generator for agents | Low fit by default: network-heavy research violates offline-first. If added, must be opt-in and disabled offline. Study the offline CLI generator pattern only. |
+| google-gemini/gemini-cli (109.4k★, Apache-2.0), gemini-skills (5.0k★, Apache-2.0) | Cloud Gemini CLI + skills; MCP client | Low fit: cloud-only, conflicts with local-only default. Pattern study only. |
+| flyteorg/flyte (7.8k★, Apache-2.0), netflix/metaflow (10.4k★, Apache-2.0), seldonio/MLServer (905★, Apache-2.0), feast-dev/feast (7.4k★, Apache-2.0), clearml (7.0k★, Apache-2.0) | K8s/cloud ML deployment, orchestration, feature stores, MLOps servers | Low fit: server/K8s/cloud architecture, far beyond a local single-user harness. No action; attribution only. |
+| volcengine/OpenViking (43.1k★, **AGPL-3.0**), MineContext (5.6k★, Apache-2.0) | Self-evolving context DB for agents; proactive context-aware assistant | **Do not vendor OpenViking** - AGPL-3.0 is incompatible with our clean-room/MIT distribution. Concept-only; MineContext pattern study is okay (Apache-2.0). |
+
+### Decision
+
+Nothing from this scan will be bundled automatically. The highest-value next steps are documentation/pattern-level: track llama.cpp upstream security fixes, compare openset-llm on the Acemagic CPU path, and study leanrea/safe-anything/rea-games patterns for our lean-skill, security, and clean-room verification work. All sources were added to the attribution ledger only.
