@@ -363,7 +363,7 @@ See also: `ROADMAP.md` (phased backlog), `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md
 
 ## Research scan 2026-11-30 (user-supplied accounts + reverse-skill search)
 
-All entries are **research/attribution only — no source vendored**. Licenses are from the GitHub API at scan time; verify before any adaptation. Our rules stay: local-only by default, network/heavy features opt-in and disabled offline, hardware-neutral, clean-room only.
+All entries are **research/attribution only — no source vendored**. Licenses are from the GitHub API at scan time; verify before any adaptation. Our rules stay: local-only by default, network/heavy features opt-in and disabled offline, hardware-neutral, clean-room only. Attribution ledger: `D:\AegisAiHarness\Resources\github-attributions.md` (local-only, not bundled); the count there is not auditable from the repo tree by design.
 
 | Source | What it is | Fit / status |
 |---|---|---|

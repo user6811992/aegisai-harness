@@ -193,7 +193,9 @@ Key ones:
 | `AEGISAI_WEB_AUTO_APPROVE` | Allow the web UI to auto-approve tool calls (off by default) | false |
 | `AEGISAI_MODEL_ALLOWLIST` | Comma-separated SHA-256 hashes allowed for local GGUF launches | (none) |
 
-Model safety gates (failed-canary quarantine, allowlist, clearing a quarantine) are documented in [docs/MODEL_POLICY.md](./docs/MODEL_POLICY.md).
+Model safety gates (failed-canary quarantine, allowlist, clearing a quarantine) are documented in [docs/MODEL_POLICY.md](./docs/MODEL_POLICY.md). Research and future integrations are tracked in [docs/FUTURE_INTEGRATIONS.md](./docs/FUTURE_INTEGRATIONS.md).
+
+`llama-server` builds are verified by a notify-only [security watch](./.github/workflows/llama-security-watch.yml) on upstream releases; bumps are always manual and must pass the full suite plus both hardware machines. The attribution ledger is local-only at `D:\AegisAiHarness\Resources\github-attributions.md` (not bundled).
 
 ## Troubleshooting
 
