@@ -9,7 +9,6 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
   security-events: read
 
 concurrency:
@@ -25,6 +24,9 @@ jobs:
         id: watch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Update when the harness pins a new llama-server build. Advisories
+          # published on or before this build are already reviewed.
+          PINNED_BUILD: b12843
         run: |
           set -euo pipefail
           REPO='ggml-org/llama.cpp'
@@ -35,16 +37,20 @@ jobs:
           # Fetch errors must be visible, not silently reported as "no hits".
           "${CURL[@]}" "$API/repos/$REPO/releases?per_page=15" > "$releases"
           "${CURL[@]}" "$API/repos/$REPO/security-advisories?per_page=10" > "$advisories"
-          python3 - "$releases" "$advisories" <<'PY' > summary.md
+          python3 - "$releases" "$advisories" "$PINNED_BUILD" <<'PY' > summary.md
 import html, json, re, sys
 pat = re.compile(r'cve-|cwe-|gguf|parser|sanitiz|overread|overflow|bounds|out.of.bounds|crash|uaf|use.after.free|double.free|null.pointer|denial.of.service|memory.safety|security', re.I)
 def clean(s):
     s = re.sub(r'https?://\S+', '[url]', str(s))
     return html.escape(s.strip()[:200])
 releases = json.load(open(sys.argv[1]))
+pinned = sys.argv[3] if len(sys.argv) > 3 else ''
+cutoff = None
 hits = []
 for r in releases:
     tag = r.get('tag_name') or ''
+    if tag == pinned:
+        cutoff = r.get('published_at') or None
     if not re.match(r'^b\d+$', tag):
         continue
     for line in (r.get('body') or '').splitlines():
@@ -53,9 +59,14 @@ for r in releases:
             break
 advisories = json.load(open(sys.argv[2]))
 adv = []
+baselined = 0
 if isinstance(advisories, list):
     for a in advisories:
-        adv.append(f"{clean(a.get('ghsa_id',''))}: {clean(a.get('summary',''))}")
+        published = a.get('published_at') or ''
+        if cutoff and published and published <= cutoff:
+            baselined += 1
+            continue
+        adv.append(f"{clean(a.get('ghsa_id',''))}: {clean(published)}: {clean(a.get('summary',''))}")
 print('### llama.cpp upstream security watch')
 print()
 print('Notify-only: review manually before pinning a new llama-server build.')
@@ -69,18 +80,31 @@ else:
     print('No security keywords in the last 15 releases.')
 if adv:
     print()
-    print('Published advisories:')
+    print(f'Advisories published after pinned build {clean(pinned) or "unknown"}:')
     print('```text')
     for a in adv[:10]: print(a)
     print('```')
+else:
+    print()
+    print(f'No new advisories after pinned build {clean(pinned) or "unknown"} '
+          f'({baselined} already baselined).')
+if not cutoff:
+    print()
+    print('WARNING: pinned build not found in the latest releases; no advisory baseline applied.')
 print()
-print(f'NOTIFY: {len(hits)} release hits, {len(adv)} advisories.')
+print(f'RELEASE_HITS: {len(hits)}')
+print(f'ADVISORIES_NEW: {len(adv)}')
+print(f'ADVISORIES_BASELINED: {baselined}')
 PY
           cat summary.md >> "$GITHUB_STEP_SUMMARY"
           echo '--- summary ---'
           cat summary.md
-          hits=$(grep -c '^NOTIFY: [1-9]' summary.md || true)
+          hits=$(grep -c '^RELEASE_HITS: [1-9]' summary.md || true)
           if [ "$hits" -ne 0 ]; then
-            echo '::warning::llama.cpp upstream has security-relevant releases/advisories; review before pinning a new build'
+            echo '::warning::llama.cpp upstream release notes have security keywords; review before pinning a new build'
             exit 1
+          fi
+          advisories=$(grep -c '^ADVISORIES_NEW: [1-9]' summary.md || true)
+          if [ "$advisories" -ne 0 ]; then
+            echo '::warning::llama.cpp has advisories published after the pinned build; warn-only until reviewed and baselined'
           fi
