@@ -195,7 +195,7 @@ Key ones:
 
 Model safety gates (failed-canary quarantine, allowlist, clearing a quarantine) are documented in [docs/MODEL_POLICY.md](./docs/MODEL_POLICY.md). Research and future integrations are tracked in [docs/FUTURE_INTEGRATIONS.md](./docs/FUTURE_INTEGRATIONS.md).
 
-`llama-server` builds are verified by a notify-only [security watch](./.github/workflows/llama-security-watch.yml) on upstream releases; bumps are always manual and must pass the full suite plus both hardware machines. The attribution ledger is local-only at `D:\AegisAiHarness\Resources\github-attributions.md` (not bundled).
+`llama-server` builds are verified by a notify-only [security watch](./.github/workflows/llama-security-watch.yml) on upstream releases; bumps are always manual and must pass the full suite plus both hardware machines. The attribution ledger is kept local-only outside the repository and is not bundled.
 
 ## Troubleshooting
 

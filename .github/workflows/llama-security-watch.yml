@@ -1,6 +1,6 @@
 name: llama.cpp security watch
 
-# Notify-only release watch. Never bumps, merges, or installs anything.
+# Notify-only release watch. Never bumps, merges, downloads, or installs.
 # ggml-org/llama.cpp supplies our official MIT prebuilt llama-server binaries;
 # GGUF-parser fixes must be reviewed and pinned by a human.
 on:
@@ -10,12 +10,17 @@ on:
 
 permissions:
   contents: read
+  security-events: read
+
+concurrency:
+  group: llama-security-watch
+  cancel-in-progress: true
 
 jobs:
   watch:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
       - name: Check upstream releases and advisories
         id: watch
         env:
@@ -24,49 +29,58 @@ jobs:
           set -euo pipefail
           REPO='ggml-org/llama.cpp'
           API='https://api.github.com'
-          CURRENT=$(grep -rhoE 'b[0-9]{4,6}' README.md docs packaging src 2>/dev/null | sort -u | head -20 | tr '\n' ' ' || true)
-          echo "current_mentions=$CURRENT"
+          CURL=(curl -fsSL --max-time 30 --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json')
           releases=$(mktemp)
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
-            "$API/repos/$REPO/releases?per_page=15" > "$releases"
-          python3 - "$releases" <<'PY' > "$releases.summary"
-import json, re, sys
-data = json.load(open(sys.argv[1]))
-pat = re.compile(r'cve-|gguf|parser|sanitiz|overread|overflow|bounds|crash|uaf|use.after.free|memory.safety|security', re.I)
-for r in data:
+          advisories=$(mktemp)
+          # Fetch errors must be visible, not silently reported as "no hits".
+          "${CURL[@]}" "$API/repos/$REPO/releases?per_page=15" > "$releases"
+          "${CURL[@]}" "$API/repos/$REPO/security-advisories?per_page=10" > "$advisories"
+          python3 - "$releases" "$advisories" <<'PY' > summary.md
+import html, json, re, sys
+pat = re.compile(r'cve-|cwe-|gguf|parser|sanitiz|overread|overflow|bounds|out.of.bounds|crash|uaf|use.after.free|double.free|null.pointer|denial.of.service|memory.safety|security', re.I)
+def clean(s):
+    s = re.sub(r'https?://\S+', '[url]', str(s))
+    return html.escape(s.strip()[:200])
+releases = json.load(open(sys.argv[1]))
+hits = []
+for r in releases:
     tag = r.get('tag_name') or ''
     if not re.match(r'^b\d+$', tag):
         continue
-    hits = []
-    body = (r.get('body') or '')
-    for line in body.splitlines():
+    for line in (r.get('body') or '').splitlines():
         if pat.search(line):
-            hits.append(line.strip()[:200])
-    if hits:
-        print(f"{tag}: " + ' | '.join(hits[:4]))
-PY
-          if [ -s "$releases.summary" ]; then
-            {
-              echo '### llama.cpp upstream security-relevant release notes'
-              echo
-              echo 'Review manually before pinning a new llama-server build. No automatic bump.'
-              echo
-              cat "$releases.summary"
-            } > summary.md
-          else
-            echo 'No security-relevant keywords found in the last 15 llama.cpp releases.' > summary.md
-          fi
-          advisories=$(mktemp)
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
-            "$API/repos/$REPO/security-advisories?per_page=10" > "$advisories" || echo '[]' > "$advisories"
-          python3 - "$advisories" >> summary.md <<'PY'
-import json, sys
-data = json.load(open(sys.argv[1]))
-if isinstance(data, list) and data:
-    print('\n### Published advisories')
-    for a in data[:10]:
-        print('-', a.get('ghsa_id', ''), a.get('summary', '')[:200])
+            hits.append(f'{tag}: {clean(line)}')
+            break
+advisories = json.load(open(sys.argv[2]))
+adv = []
+if isinstance(advisories, list):
+    for a in advisories:
+        adv.append(f"{clean(a.get('ghsa_id',''))}: {clean(a.get('summary',''))}")
+print('### llama.cpp upstream security watch')
+print()
+print('Notify-only: review manually before pinning a new llama-server build.')
+print()
+if hits:
+    print('Release notes with security keywords:')
+    print('```text')
+    for h in hits[:15]: print(h)
+    print('```')
+else:
+    print('No security keywords in the last 15 releases.')
+if adv:
+    print()
+    print('Published advisories:')
+    print('```text')
+    for a in adv[:10]: print(a)
+    print('```')
+print()
+print(f'NOTIFY: {len(hits)} release hits, {len(adv)} advisories.')
 PY
           cat summary.md >> "$GITHUB_STEP_SUMMARY"
           echo '--- summary ---'
           cat summary.md
+          hits=$(grep -c '^NOTIFY: [1-9]' summary.md || true)
+          if [ "$hits" -ne 0 ]; then
+            echo '::warning::llama.cpp upstream has security-relevant releases/advisories; review before pinning a new build'
+            exit 1
+          fi
