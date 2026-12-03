@@ -3,11 +3,15 @@
 const security = require('./core/security');
 const validateProjectRoot = (typeof security.validateProjectRoot === 'function') ? security.validateProjectRoot : (r) => r;
 
+// Security: the four servers patched in modelcontextprotocol/servers v2.6.0 are
+// pinned to their fixed releases so a cached install cannot stay vulnerable.
+// shortcut: pinned versions trade automatic updates for a known-fixed cache;
+// bump deliberately when upstream ships a newer security release.
 const PRESETS = {
-  fs: { label: 'Filesystem (scoped to project root)', runtime: 'npx', args: (ctx) => ['-y', '@modelcontextprotocol/server-filesystem', ctx.root], scopeRoot: true },
-  git: { label: 'Git (read-only tools, project repository)', runtime: 'uvx', args: (ctx) => ['mcp-server-git', '--repository', ctx.root], readOnly: true },
-  fetch: { label: 'Fetch (URLs re-checked against SSRF guard)', runtime: 'uvx', args: () => ['mcp-server-fetch'] },
-  memory: { label: 'Memory (knowledge graph)', runtime: 'npx', args: () => ['-y', '@modelcontextprotocol/server-memory'] },
+  fs: { label: 'Filesystem (scoped to project root)', runtime: 'npx', args: (ctx) => ['-y', '@modelcontextprotocol/server-filesystem@2.4.1', ctx.root], scopeRoot: true },
+  git: { label: 'Git (read-only tools, project repository)', runtime: 'uvx', args: (ctx) => ['mcp-server-git==2026.11.27', '--repository', ctx.root], readOnly: true },
+  fetch: { label: 'Fetch (URLs re-checked against SSRF guard)', runtime: 'uvx', args: () => ['mcp-server-fetch==2026.11.27'] },
+  memory: { label: 'Memory (knowledge graph)', runtime: 'npx', args: () => ['-y', '@modelcontextprotocol/server-memory@2.2.2'] },
   seq: { label: 'Sequential Thinking', runtime: 'npx', args: () => ['-y', '@modelcontextprotocol/server-sequential-thinking'] },
   time: { label: 'Time / timezone conversion', runtime: 'uvx', args: () => ['mcp-server-time'] },
   linkdigest: { label: 'Social media content extraction (Xiaohongshu, Douyin, Bilibili, etc.)', runtime: 'uvx', args: () => ['linkdigest-mcp'], optional: true },
