@@ -532,7 +532,7 @@ not a fit signal. Nothing below is vendored without a separate license review.
 | modelcontextprotocol/servers | presets are unpinned (`npx -y`, `uvx`) | v2.6.0 fixes 8 vulnerabilities in git/memory/fetch/filesystem | Presets resolve latest, so fresh installs are fixed; add a doctor check or minimum versions so cached installs cannot stay vulnerable. |
 | erkamyaman/safe-anything | audit reference only | v1.2.1 (110 rules) | Feed the new rules into the `security_rules` C work: 18 secret rules (v1.2.0), MCP unpinned-runner checks, command-injection and cookie/open-redirect fixes. Not vendored. |
 | WiseLibs/better-sqlite3 | `^11.0.0` optional | v13.2.0 (`node >=22`) | Evaluate 11 → 13. The engine range matches our Node 22.13 floor, but the native ABI and `unsafeMode` behavior need a full install + test run. |
-| pdf-parse | `^1.1.1` optional | 2.4.5 under `mehmet-kozan/pdf-parse` | The listed `pdfguide/pdf-parse` is a 404; the package is `mehmet-kozan/pdf-parse`. Evaluate the 1 → 2 API change (`PDFParse` class) or pin 1.x; update the notice. |
+| pdf-parse | `^1.1.1` optional | 2.4.5 under `mehmet-kozan/pdf-parse` | The listed `pdfguide/pdf-parse` is a 404; the package is `mehmet-kozan/pdf-parse`. Evaluate the 1 → 2 API change (`PDFParse` class + `getText()`; `getRaw()` keeps v1 behavior) or pin 1.x; update the notice. |
 | Preact | 10.25.4 vendored | 11.2.0 | Major; defer until the UI does not depend on 10.x internals. |
 | KaTeX | 0.16.9 vendored | 0.19.1 | Low-risk asset refresh. |
 | Mermaid | vendored (version not marked) | 12.4.1 | Refresh and record the vendored version. |
@@ -548,7 +548,7 @@ only happens if their release notes name a change that affects our contract.
 
 | Project | License | Why it matters | Proposal |
 |---|---|---|---|
-| microsoft/agent-governance-toolkit | MIT | Policy enforcement, zero-trust identity, sandboxing and SRE for agents; covers 10/10 OWASP Agentic Top 10. Overlaps `governance.js` and `security_gates.js` but adds a formal policy/identity model. | Study the policy schema and map allow/deny + sandbox rings to it; optional adapter or skill, never vendored into the runtime. |
+| microsoft/agent-governance-toolkit | MIT | Policy enforcement, zero-trust identity, sandboxing and SRE for agents; addresses the OWASP Agentic Top 10 (7 full, 3 partial). Overlaps `governance.js` and `security_gates.js` but adds a formal policy/identity model. | Study the policy schema and map allow/deny + sandbox rings to it; optional adapter or skill, never vendored into the runtime. |
 | huggingface/safeagents | Apache-2.0 | Local proxy between harness and model server; blocks undeclared tools and unknown-host arguments before the harness runs them; works with OpenCode through the base URL. | Document as an opt-in hardening layer; optionally implement the request-only checks natively in our proxy guardrails. |
 | huggingface/atif-scan | MIT | Offline detectors over agent trajectories (benchmark awareness, reward hacking, secret/network traces) plus a read-only MCP server. | Candidate for eval and evidence review; no runtime dependency. |
 | rohitg00/agentmemory | Apache-2.0 | Persistent cross-session memory with confidence, lifecycle and hybrid search; we already have the memory graph and hippocampus. | Compare retrieval and lifecycle semantics; adopt only ideas that beat the existing tests. |
