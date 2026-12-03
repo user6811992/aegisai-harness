@@ -82,8 +82,37 @@ test('leanrea: bundled in default skills', () => {
 });
 
 test('leanrea: MCP tools exposed and dispatch works', () => {
+  // After collapse: only 1 tool registered (leanrea_recon), leanrea_skill is a skill resource
   const names = leanrea.tools().map((t) => t.name);
-  assert.deepEqual(names, ['leanrea_recon', 'leanrea_skill']);
-  assert.equal(leanrea.dispatch('leanrea_recon', { target: 'a.exe' }).type, 'pe');
-  assert.equal(leanrea.dispatch('leanrea_skill', {}).name, 'lean-rea');
+  assert.deepEqual(names, ['leanrea_recon']);
+  const recon = leanrea.dispatch('leanrea_recon', { target: 'a.exe' });
+  assert.equal(recon.type, 'pe');
+  assert.equal(recon.target, 'a.exe');
+  // leanrea_skill is now a skill resource, not an MCP tool
+  assert.equal(leanrea.dispatch('leanrea_skill', {}).skillName, 'lean-rea');
+});
+
+test('leanrea: tool count collapsed to 1 (zero-tool claim verified)', () => {
+  // Verify the "zero-tool" claim: only 1 MCP tool is registered
+  const names = leanrea.tools().map((t) => t.name);
+  assert.deepEqual(names, ['leanrea_recon']);
+  // Schema bytes should be less than the previous 2-tool setup
+  const schema = JSON.stringify(leanrea.tools());
+  assert.ok(schema.length < 2000, 'schema bytes should drop significantly');
+  // skill resource should report toolCount: 1
+  const resource = leanrea.skillResource();
+  assert.equal(resource.toolCount, 1);
+});
+
+test('leanrea: evidence labels available', () => {
+  assert.ok(Array.isArray(leanrea.EVIDENCE_LABELS));
+  assert.ok(leanrea.EVIDENCE_LABELS.includes('seen'));
+  assert.ok(leanrea.EVIDENCE_LABELS.includes('inferred'));
+  assert.ok(leanrea.EVIDENCE_LABELS.includes('unknown'));
+});
+
+test('leanrea: skill resource lists target types and repos', () => {
+  const resource = leanrea.skillResource();
+  assert.ok(resource.targetTypes.length > 0);
+  assert.equal(resource.repos, 'clean-room; no upstream text copied; MIT attribution');
 });

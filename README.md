@@ -8,7 +8,7 @@
 
 A **feature-rich, local-only AI agent harness** — OpenCode-class runtime, but
 offline-first: no cloud dependencies, no telemetry. Phases 1–5 complete
-(92/96 roadmap items), 384 modules, 744 tests, CI green.
+(92/96 roadmap items), 406 modules, 780 tests, CI green.
 
 > Status: v1.0.72 (see [ROADMAP.md](./ROADMAP.md)).
 > **Successor to [aegisai-next](https://github.com/user6811992/aegisai-next)** — that project is deprecated; all features have been ported here.
@@ -209,9 +209,9 @@ See [docs/TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md) for full details. Quick
 ## Layout
 
 ```
-src/              384 modules (agent, tools, backends, storage, integrations, ...)
+src/              406 modules (agent, tools, backends, storage, integrations, ...)
 public/           web UI (Preact + Tailwind vendored locally, no build step)
-tests/            744 tests (node:test)
+tests/            780 tests (node:test)
 packaging/        Windows/macOS/Linux installers + binary build
 docs/             landing page, setup guides, future integrations matrix
 vendor/aegis      Aegis Method Pack (git submodule, 22 skills)

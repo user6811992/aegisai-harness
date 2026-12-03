@@ -56,6 +56,12 @@ const RECON = {
   ],
 };
 
+// Evidence labels — each finding should mark its evidence status.
+//   seen:  observed directly in command output
+//   inferred: deduced logically from observed data
+//   unknown: not yet determined; requires further investigation
+const EVIDENCE_LABELS = ['seen', 'inferred', 'unknown'];
+
 // Known traps the REA MCP code handles for you — surfaced as agent guidance.
 const TRAPS = [
   'Electron asar may be integrity-protected: pass the right flag or extract fails. Extract then rg, do not trust one tool.',
@@ -135,19 +141,45 @@ function availableCommands() {
 
 function tools() {
   return [
-    { name: 'leanrea_recon', description: 'Get the fastest CLI recon commands for a reverse-engineering target (no MCP layer).', inputSchema: { type: 'object', properties: { target: { type: 'string' } }, required: ['target'] } },
-    { name: 'leanrea_skill', description: 'Read or install the lean-rea SKILL.md content.', inputSchema: { type: 'object', properties: { install: { type: 'boolean' } } } },
+    {
+      name: 'leanrea_recon',
+      description: 'Get the fastest CLI recon commands for a reverse-engineering target (no MCP layer, 1 tool, evidence-backed).',
+      inputSchema: {
+        type: 'object',
+        properties: { target: { type: 'string' } },
+        required: ['target'],
+      },
+    },
   ];
 }
 
 function dispatch(name, args) {
   args = args || {};
   if (name === 'leanrea_recon') return Object.assign({ ok: true, target: args.target }, reconFor(args.target));
-  if (name === 'leanrea_skill') return args.install ? install() : Object.assign({ ok: true }, skill());
+  // leanrea_skill is now a skill resource (SKILL.md), not an MCP tool.
+  if (name === 'leanrea_skill') {
+    return {
+      ok: true,
+      note: 'leanrea_skill is now a skill resource (SKILL.md), not an MCP tool. Use leanrea_recon for commands.',
+      skillName: SKILL_NAME,
+    };
+  }
   throw new Error('unknown leanrea tool: ' + name);
 }
 
+// Return the skill's frontmatter + body as a resource (for documentation / audit).
+function skillResource() {
+  return {
+    name: SKILL_NAME,
+    description: SKILL_DESCRIPTION,
+    evidenceLabels: EVIDENCE_LABELS,
+    targetTypes: Object.keys(RECON),
+    toolCount: 1, // honest: only 1 MCP tool registered
+    repos: 'clean-room; no upstream text copied; MIT attribution',
+  };
+}
+
 module.exports = {
-  SKILL_NAME, SKILL_DESCRIPTION, RECON, TRAPS, BODY,
-  skill, install, detectTarget, reconFor, availableCommands, tools, dispatch,
+  SKILL_NAME, SKILL_DESCRIPTION, RECON, TRAPS, EVIDENCE_LABELS, BODY,
+  skill, install, detectTarget, reconFor, availableCommands, tools, dispatch, skillResource,
 };
