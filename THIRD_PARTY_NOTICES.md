@@ -4,7 +4,7 @@ AegisAi Harness vendors and/or bundles the following third-party components.
 
 ## Runtime / optional npm dependencies
 - **better-sqlite3** (MIT) — https://github.com/WiseLibs/better-sqlite3
-- **pdf-parse** (MIT) — https://github.com/pdfguide/pdf-parse
+- **pdf-parse** (MIT) — https://github.com/mehmet-kozan/pdf-parse
 
 ## Vendored browser assets (public/vendor/)
 - **Preact** (MIT) — https://github.com/preactjs/preact

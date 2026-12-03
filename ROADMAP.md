@@ -515,6 +515,55 @@ These observations come from one development machine. **The harness is universal
 VRAM fit prediction (Phase 2) — they improve every agent run without native
 toolchain work. Phase order otherwise holds.
 
+### 🛰 Combined-source scan 2026-12-02 (`repolist.md`)
+
+Scanned the 124-owner / 164-repository list in `repolist.md` against the current
+tree. Only entries with concrete upstream evidence are listed; star counts are
+not a fit signal. Nothing below is vendored without a separate license review.
+
+#### Updates to things we already ship or integrate
+
+| Project | Local | Upstream (2026-12-02) | Action |
+|---|---|---|---|
+| GanyuanRan/Aegis | v2.16.0 (`95d0733`) | v2.16.1 (`a44f592`) | Low-risk submodule bump. Release touches SessionStart hooks, bootstrap injection and the benchmark harness; three hot-path skills changed and are marked `needs-verification`. Re-run the full suite after the bump. |
+| ggml-org/ggml | v1.1.1 (`bb877c0`) | v1.1.1 | No action. |
+| ggml-org/llama.cpp | latest at install time | v1.1.0 + daily commits (`ee46715`) | No pin to change. `backend_setup` reads `/releases?per_page=15`; verify Windows asset naming on the next install. The existing security watch remains the CVE tripwire. |
+| morluto/rea | MCP integration via `REA_BIN` | `rea-agents-7.0.0` (2026-11-30) | **Verify first.** 7.0 changes MCP/CLI startup and adds compact answers with paged Evidence; confirm our tool schemas and skill guidance still match before recommending the upgrade. New formats (macOS installers, `.deb`, VSIX, OCI layouts, console ROMs, audit logs, firmware) are directly useful to the RE skill. REA validates the Ghidra 12.2 lane; confirm the local Ghidra build before upgrading. |
+| modelcontextprotocol/servers | presets are unpinned (`npx -y`, `uvx`) | v2.6.0 fixes 8 vulnerabilities in git/memory/fetch/filesystem | Presets resolve latest, so fresh installs are fixed; add a doctor check or minimum versions so cached installs cannot stay vulnerable. |
+| erkamyaman/safe-anything | audit reference only | v1.2.1 (110 rules) | Feed the new rules into the `security_rules` C work: 18 secret rules (v1.2.0), MCP unpinned-runner checks, command-injection and cookie/open-redirect fixes. Not vendored. |
+| WiseLibs/better-sqlite3 | `^11.0.0` optional | v13.2.0 (`node >=22`) | Evaluate 11 → 13. The engine range matches our Node 22.13 floor, but the native ABI and `unsafeMode` behavior need a full install + test run. |
+| pdf-parse | `^1.1.1` optional | 2.4.5 under `mehmet-kozan/pdf-parse` | The listed `pdfguide/pdf-parse` is a 404; the package is `mehmet-kozan/pdf-parse`. Evaluate the 1 → 2 API change (`PDFParse` class) or pin 1.x; update the notice. |
+| Preact | 10.25.4 vendored | 11.2.0 | Major; defer until the UI does not depend on 10.x internals. |
+| KaTeX | 0.16.9 vendored | 0.19.1 | Low-risk asset refresh. |
+| Mermaid | vendored (version not marked) | 12.4.1 | Refresh and record the vendored version. |
+| Tailwind CSS | vendored bundle | 4.3.5 | Refresh and record the vendored version. |
+| htm | 3.1.1 | 3.1.1 | No action. |
+
+Observed but no action planned: PageIndex 0.8.3, LEANN 0.3.9, HarnessRouter
+0.43.8, Ix 0.14.0, llamafile 0.10.6, Lightpanda 1.0.6, OpenTelemetry JS 3.1.2,
+SARIF SDK 5.8.0. These are adapted patterns or protocol references; a re-vendor
+only happens if their release notes name a change that affects our contract.
+
+#### New candidates worth evaluating
+
+| Project | License | Why it matters | Proposal |
+|---|---|---|---|
+| microsoft/agent-governance-toolkit | MIT | Policy enforcement, zero-trust identity, sandboxing and SRE for agents; covers 10/10 OWASP Agentic Top 10. Overlaps `governance.js` and `security_gates.js` but adds a formal policy/identity model. | Study the policy schema and map allow/deny + sandbox rings to it; optional adapter or skill, never vendored into the runtime. |
+| huggingface/safeagents | Apache-2.0 | Local proxy between harness and model server; blocks undeclared tools and unknown-host arguments before the harness runs them; works with OpenCode through the base URL. | Document as an opt-in hardening layer; optionally implement the request-only checks natively in our proxy guardrails. |
+| huggingface/atif-scan | MIT | Offline detectors over agent trajectories (benchmark awareness, reward hacking, secret/network traces) plus a read-only MCP server. | Candidate for eval and evidence review; no runtime dependency. |
+| rohitg00/agentmemory | Apache-2.0 | Persistent cross-session memory with confidence, lifecycle and hybrid search; we already have the memory graph and hippocampus. | Compare retrieval and lifecycle semantics; adopt only ideas that beat the existing tests. |
+| mvanhorn/cli-printing-press | MIT | Generates agent-first CLIs, skills and MCP servers from API docs or sites, with SQLite sync and offline search. | Candidate skill for adding tool packs without hand-writing each CLI. |
+| mvanhorn/last30days-skill | MIT | Opt-in network research skill; matches the existing "network research skill (opt-in only)" note. | Low priority; keep offline by default. |
+
+#### Proposed order
+
+1. MCP preset minimum versions / doctor check (security, small).
+2. REA 7.0.0 compatibility check (integration risk).
+3. `safe-anything` 1.2.1 rules into the C security-rules branch.
+4. Aegis 2.16.1 submodule bump (small, verified by the full suite).
+5. Research-only evaluation of `agent-governance-toolkit` and `safeagents`.
+6. Dependency and asset refreshes (pdf-parse 2.x, better-sqlite3 13, KaTeX, Mermaid, Tailwind, Preact) as separate verified changes.
+
 ### 📊 Re-evaluation (2026-11-27, post implementation pass)
 
 After the Phase 5 completion pass the harness has **92 of 96 planned items implemented** (Phases 1–5 complete). Phase 6 is the only remaining phase. The complete picture:
@@ -533,7 +582,7 @@ After the Phase 5 completion pass the harness has **92 of 96 planned items imple
 **Priorities going forward:**
 1. Phase 6: model interoperability spec, community module marketplace, hardware profiles, offline certificate exchange network.
 2. Real-hardware validation of Phase 4 contracts: AMD Vulkan is available; CUDA is blocked by NVIDIA PnP Code 12 (no admin to repair); MLX/Ghidra need Apple Silicon/JDK.
-3. No new external-repo scans are pending; all findings are folded into ROADMAP, FUTURE_INTEGRATIONS and THIRD_PARTY_NOTICES.
+3. The 2026-12-02 combined-source scan is folded into this roadmap; new candidates stay research-only until reviewed with aigoesburr.
 
 **Process fixes applied:** version strings, test counts, module counts, and
 licensing attribution are verified by `scripts/check-version-consistency.js`;
