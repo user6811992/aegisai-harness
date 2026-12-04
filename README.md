@@ -154,8 +154,10 @@ network.
 node src/index.js --re-triage suspicious.exe
 ```
 
-See [aegis-re/README.md](./aegis-re/README.md) for the demo fixture, sample
-report, and pilot offer.
+Sample report and 3-minute demo: https://user6811992.github.io/
+
+See [aegis-re/README.md](./aegis-re/README.md) for the demo fixture and pilot
+offer.
 
 ### Headless / CI
 
