@@ -872,6 +872,7 @@ function App() {
   const [showScheduled, setShowScheduled] = useState(false);
   const [scheduledTasks, setScheduledTasks] = useState([]);
   const [schedForm, setSchedForm] = useState({ name: '', cron: 'every 5m', prompt: '', model: '' });
+  const [schedRunning, setSchedRunning] = useState(null);
   const [showPerf, setShowPerf] = useState(false);
   const [perfReport, setPerfReport] = useState(null);
   const [snippets, setSnippets] = useState([]);
@@ -992,6 +993,33 @@ function App() {
   async function deleteScheduled(id) {
     try { await API('/api/scheduled-tasks?id=' + encodeURIComponent(id), { method: 'DELETE' }); toast('Deleted', 'success'); loadScheduled(); }
     catch (e) { toast('Delete failed: ' + e.message, 'error'); }
+  }
+  async function toggleScheduled(id, enabled) {
+    try {
+      await API('/api/scheduled-tasks/toggle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, enabled }),
+      });
+      toast(enabled ? 'Routine resumed' : 'Routine paused', 'success');
+      loadScheduled();
+    } catch (e) { toast('Update failed: ' + e.message, 'error'); }
+  }
+  async function runScheduled(id) {
+    setSchedRunning(id);
+    try {
+      await API('/api/scheduled-tasks/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      });
+      toast('Routine finished', 'success');
+      loadScheduled();
+    } catch (e) {
+      toast('Run failed: ' + e.message, 'error');
+    } finally {
+      setSchedRunning(null);
+    }
   }
   async function triggerWebhook() {
     try {
@@ -1349,15 +1377,30 @@ function App() {
               </div>
             </div>
             <div class="sched-list">
+              ${scheduledTasks.length === 0 ? html`<div class="hint">No routines yet.</div>` : null}
               ${scheduledTasks.map((t) => html`
                 <div class="sched-item">
-                  <strong>${t.name}</strong> <span class="hint">${t.cron}</span>
-                  <span class="hint">runs: ${t.runCount}, next: ${t.nextRun ? new Date(t.nextRun).toLocaleString() : 'n/a'}</span>
-                  <button class="btn-sm" onClick=${() => deleteScheduled(t.id)}>Delete</button>
+                  <div class="sched-head">
+                    <strong>${t.name}</strong>
+                    <span class=${'sched-state ' + (t.enabled ? 'on' : 'off')}>${t.enabled ? 'active' : 'paused'}</span>
+                    <span class="hint">${t.cron}</span>
+                  </div>
+                  <div class="sched-meta hint">
+                    runs: ${t.runCount || 0}
+                    ${t.lastRun ? html` · last: ${new Date(t.lastRun).toLocaleString()}` : null}
+                    ${t.nextRun ? html` · next: ${new Date(t.nextRun).toLocaleString()}` : null}
+                  </div>
+                  ${t.lastResult ? html`<details class="sched-result"><summary>Last result</summary><pre>${String(t.lastResult).slice(0, 2000)}</pre></details>` : null}
+                  <div class="sched-actions">
+                    <button class="btn-sm" onClick=${() => runScheduled(t.id)} disabled=${!t.enabled || schedRunning === t.id}>${schedRunning === t.id ? 'Running...' : 'Run now'}</button>
+                    <button class="btn-sm" onClick=${() => toggleScheduled(t.id, !t.enabled)}>${t.enabled ? 'Pause' : 'Resume'}</button>
+                    <button class="btn-sm" onClick=${() => deleteScheduled(t.id)}>Delete</button>
+                  </div>
                 </div>
               `)}
             </div>
             <div class="modal-actions">
+              <button onClick=${() => loadScheduled()}>Refresh</button>
               <button onClick=${() => setShowScheduled(false)}>Close</button>
             </div>
           </div>

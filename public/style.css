@@ -341,4 +341,15 @@ kbd { background: var(--panel); border: 1px solid var(--border); border-radius: 
 .compare-reply { font-size: 13px; line-height: 1.5; white-space: pre-wrap; max-height: 200px; overflow-y: auto; }
 /* Modal backdrop */
 .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 100; backdrop-filter: blur(2px); }
+/* Routines */
+.sched-list { max-height: 360px; overflow-y: auto; margin: 8px 0; }
+.sched-item { border: 1px solid var(--border); border-radius: 6px; padding: 8px; margin: 6px 0; background: var(--bg); }
+.sched-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sched-state { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; }
+.sched-state.on { color: #047857; background: rgba(4,120,87,.14); }
+.sched-state.off { color: #b45309; background: rgba(180,83,9,.14); }
+.sched-meta { margin-top: 4px; }
+.sched-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.sched-result { margin-top: 8px; }
+.sched-result pre { max-height: 160px; overflow: auto; white-space: pre-wrap; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 6px; font-size: 11px; }
 

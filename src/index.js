@@ -1165,6 +1165,25 @@ async function main() {
         sendJson(res, 200, r);
         return;
       }
+      if (req.method === 'POST' && req.url.split('?')[0] === '/api/scheduled-tasks/toggle') {
+        const parsed = await readJson(req);
+        if (typeof parsed.id !== 'string' || !parsed.id) { sendJson(res, 400, { error: 'id required' }); return; }
+        if (typeof parsed.enabled !== 'boolean') { sendJson(res, 400, { error: 'enabled must be a boolean' }); return; }
+        const r = require('./scheduled_tasks').toggle(parsed.id, parsed.enabled);
+        sendJson(res, r.ok ? 200 : 404, r);
+        return;
+      }
+      if (req.method === 'POST' && req.url.split('?')[0] === '/api/scheduled-tasks/run') {
+        const parsed = await readJson(req);
+        if (typeof parsed.id !== 'string' || !parsed.id) { sendJson(res, 400, { error: 'id required' }); return; }
+        const st = require('./scheduled_tasks');
+        const job = st.get(parsed.id);
+        if (!job) { sendJson(res, 404, { error: 'not found' }); return; }
+        if (!job.enabled) { sendJson(res, 409, { error: 'task is disabled' }); return; }
+        const r = await st.runJob(parsed.id);
+        sendJson(res, 200, r || { ok: true });
+        return;
+      }
       if (req.method === 'DELETE' && req.url.split('?')[0] === '/api/scheduled-tasks') {
         const u = new URL(req.url, 'http://x');
         const id = u.searchParams.get('id');
