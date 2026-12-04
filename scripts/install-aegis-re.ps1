@@ -69,14 +69,26 @@ try {
   $srcDest = Join-Path $InstallDir 'src'
   if (Test-Path $srcDest) { Remove-Item -LiteralPath $srcDest -Recurse -Force }
   Copy-Item -LiteralPath (Join-Path $root.FullName 'src') -Destination $srcDest -Recurse -Force
+  foreach ($dir in 'bin', 'schemas') {
+    $fromDir = Join-Path $root.FullName $dir
+    if (Test-Path -LiteralPath $fromDir) {
+      $destDir = Join-Path $InstallDir $dir
+      if (Test-Path $destDir) { Remove-Item -LiteralPath $destDir -Recurse -Force }
+      Copy-Item -LiteralPath $fromDir -Destination $destDir -Recurse -Force
+    }
+  }
   foreach ($file in 'package.json', 'README.md', 'LICENSE', 'CHANGELOG.md') {
     $from = Join-Path $root.FullName $file
     if (Test-Path $from) { Copy-Item -LiteralPath $from -Destination $InstallDir -Force }
   }
   Set-Content -LiteralPath (Join-Path $InstallDir 'VERSION') -Value $Version -Encoding ascii
 
+  $hasStandalone = Test-Path (Join-Path $InstallDir 'bin\aegis-re.js')
+  $triageEntry = if ($hasStandalone) { 'bin\aegis-re.js' } else { 'src\index.js' }
+  $triageArgs = if ($hasStandalone) { 'triage --print' } else { '--re-triage' }
+  $triageLine = 'node "%~dp0' + $triageEntry + '" ' + $triageArgs + ' %*'
   $wrapper = Join-Path $InstallDir 'aegis-triage.cmd'
-  @'
+  @"
 @echo off
 setlocal
 set "AEGISAI_DATA_DIR=%~dp0data"
@@ -84,8 +96,8 @@ if "%~1"=="" (
   echo usage: aegis-triage ^<file^>
   exit /b 2
 )
-node "%~dp0src\index.js" --re-triage %*
-'@ | Set-Content -LiteralPath $wrapper -Encoding ascii
+$triageLine
+"@ | Set-Content -LiteralPath $wrapper -Encoding ascii
 
   # --- Self-test -------------------------------------------------------------
   if (-not $SkipSelfTest) {
@@ -96,7 +108,7 @@ node "%~dp0src\index.js" --re-triage %*
     $probe = Join-Path $InstallDir '_selftest.txt'
     # cmd.exe keeps node's stderr status line from becoming a PowerShell error
     # under $ErrorActionPreference = 'Stop'.
-    $cmdLine = 'node "' + (Join-Path $InstallDir 'src\index.js') + '" --re-triage "' + $sample + '" > "' + $probe + '" 2>&1'
+    $cmdLine = 'node "' + (Join-Path $InstallDir $triageEntry) + '" ' + $triageArgs + ' "' + $sample + '" > "' + $probe + '" 2>&1'
     Push-Location $InstallDir
     try {
       & cmd.exe /d /c $cmdLine

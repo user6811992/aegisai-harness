@@ -6,10 +6,13 @@
   "main": "src/index.js",
   "bin": {
     "aegisai-harness": "src/index.js",
-    "aegisai": "src/index.js"
+    "aegisai": "src/index.js",
+    "aegis-re": "bin/aegis-re.js"
   },
   "files": [
     "src/",
+    "bin/",
+    "schemas/",
     "public/",
     "packaging/",
     "scripts/",
@@ -33,6 +36,7 @@
   "pkg": {
     "assets": [
       "public/**/*",
+      "schemas/**/*",
       "README.md",
       "LICENSE",
       "CHANGELOG.md",

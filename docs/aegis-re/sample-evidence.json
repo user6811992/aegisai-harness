@@ -1,6 +1,6 @@
 {
   "schema": "aegis.re-triage/1",
-  "generatedAt": "2026-12-04T02:21:23.801Z",
+  "generatedAt": "2026-12-04T15:11:51.176Z",
   "engine": {
     "name": "Aegis RE",
     "harnessVersion": "1.0.73",
@@ -20,6 +20,49 @@
   "arch": "x64",
   "bits": 64,
   "score": 61,
+  "scoreRaw": 61,
+  "scoreBreakdown": [
+    {
+      "rule": "PE-RWX",
+      "severity": "high",
+      "weight": 25
+    },
+    {
+      "rule": "PE-NO-IMPORTS",
+      "severity": "low",
+      "weight": 4
+    },
+    {
+      "rule": "PE-UNSIGNED",
+      "severity": "info",
+      "weight": 0
+    },
+    {
+      "rule": "PE-TIMESTAMP",
+      "severity": "low",
+      "weight": 4
+    },
+    {
+      "rule": "STR-PERSIST",
+      "severity": "medium",
+      "weight": 10
+    },
+    {
+      "rule": "STR-INJECT",
+      "severity": "medium",
+      "weight": 10
+    },
+    {
+      "rule": "STR-EXEC",
+      "severity": "low",
+      "weight": 4
+    },
+    {
+      "rule": "IOC-URL",
+      "severity": "low",
+      "weight": 4
+    }
+  ],
   "verdict": "High-risk static indicators",
   "findings": [
     {
@@ -159,8 +202,8 @@
     "dlls": [],
     "total": 0
   },
-  "reportSha256": "e0d718e2a8f9efa8815b2710dc323cb12729d89fb1841fd8cd06f9e5adaaf2bc",
-  "markdownPath": "C:\\Users\\poonjab\\AppData\\Local\\Temp\\opencode\\aegis-deploy\\docs\\aegis-re\\re-evidence\\suspicious-demo.exe-788ee48a42f0-20261204-022123.md",
+  "reportSha256": "573d618a9f29422151dd9455937c24314904ca1de7573d755bdfb03b3b2f5da1",
+  "markdownPath": "C:\\Users\\poonjab\\AppData\\Local\\Temp\\opencode\\aegis-deploy\\docs\\aegis-re\\re-evidence\\suspicious-demo.exe-788ee48a42f0-20261204-151151.md",
   "limitations": [
     "Static heuristic triage only; this is not a malware verdict.",
     "No execution, unpacking, emulation, or dynamic behavior analysis.",

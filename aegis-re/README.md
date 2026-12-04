@@ -4,11 +4,12 @@ Offline static triage for analysts who cannot upload the sample.
 
 This folder is the product surface: a one-page offer, a sample report, and a
 3-minute demo on
-[the landing page](https://getaegisre.com/). The
-working command lives in the harness:
+[the landing page](https://getaegisre.com/). The standalone triage entrypoint
+does not load the harness:
 
 ```bash
-node src/index.js --re-triage <file>
+node bin/aegis-re.js triage <file>
+node bin/aegis-re.js verify <evidence.json> --report <report.md>
 ```
 
 It reads the file, parses PE/ELF/Mach-O headers, hashes it, extracts strings and
@@ -43,7 +44,8 @@ suspicious strings; not malware):
 
 ```bash
 node scripts/make-re-demo.js
-node src/index.js --re-triage aegis-re/demo/suspicious-demo.exe
+node bin/aegis-re.js triage aegis-re/demo/suspicious-demo.exe
+node bin/aegis-re.js verify docs/aegis-re/sample-evidence.json --report docs/aegis-re/sample-report.md
 ```
 
 The checked-in sample report and evidence bundle were generated from that
@@ -86,6 +88,12 @@ CTA on the page books a 15-minute demo via Cal.com. Card payment or invoice by e
 - `../docs/aegis-re/sample-report.md` — generated report for the synthetic fixture.
 - `../docs/aegis-re/sample-evidence.json` — matching evidence bundle.
 - `../src/re_triage.js` — triage engine.
+- `../src/re_triage_verify.js` — offline report/input/score verifier.
+- `../bin/aegis-re.js` — standalone triage/verify entrypoint.
+- `../schemas/aegis.re-triage-1.schema.json` — evidence schema.
 - `../tests/re_triage.test.js` — unit + integration tests.
+- `../tests/re_triage_verify.test.js` — verifier, schema, and standalone-bin tests.
 - `../scripts/make-re-demo.js` — fixture generator and self-check.
-- `../scripts/install-aegis-re.ps1` — pinned, self-testing pilot installer.
+- `../scripts/install-aegis-re.ps1` — pinned, self-testing pilot installer. It
+  uses the standalone bin when the source includes it, otherwise falls back to
+  the harness CLI.

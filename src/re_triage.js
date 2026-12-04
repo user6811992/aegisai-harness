@@ -9,6 +9,7 @@ const crypto = require('crypto');
 const { DATA_DIR } = require('./core/config');
 const { VERSION } = require('./version');
 const ioc = require('./ioc_import');
+const { canonicalReportBody } = require('./re_triage_verify');
 
 const SCHEMA = 'aegis.re-triage/1';
 const RULES_VERSION = 1;
@@ -386,6 +387,14 @@ function analyzeStrings(strings, opts) {
 
 function severityWeight(s) { return s === 'high' ? 25 : s === 'medium' ? 10 : s === 'low' ? 4 : 0; }
 
+function scoreBreakdown(findings) {
+  return (findings || []).map((f) => ({
+    rule: f.id,
+    severity: f.severity,
+    weight: severityWeight(f.severity),
+  }));
+}
+
 function buildFindings(r) {
   const findings = [];
   const ids = new Set();
@@ -498,7 +507,9 @@ function triage(filePath) {
     limitations: [],
   };
   result.findings = buildFindings(result);
-  result.score = scoreFindings(result.findings);
+  result.scoreBreakdown = scoreBreakdown(result.findings);
+  result.scoreRaw = result.scoreBreakdown.reduce((sum, item) => sum + item.weight, 0);
+  result.score = Math.min(100, result.scoreRaw);
   result.verdict = verdictFor(result.score);
   result.limitations = [
     'Static heuristic triage only; this is not a malware verdict.',
@@ -612,6 +623,22 @@ function toMarkdown(r) {
       lines.push('');
     }
   }
+  const breakdown = Array.isArray(r.scoreBreakdown) ? r.scoreBreakdown : scoreBreakdown(r.findings);
+  lines.push('## Score breakdown');
+  lines.push('');
+  if (breakdown.length) {
+    lines.push('| Rule | Severity | Weight |');
+    lines.push('|---|---|---:|');
+    for (const item of breakdown) lines.push('| `' + esc(item.rule) + '` | ' + esc(item.severity) + ' | ' + item.weight + ' |');
+    lines.push('| **Total** | | **' + r.score + '/100** |');
+    if (Number(r.scoreRaw) > 100) {
+      lines.push('');
+      lines.push('_Raw weight ' + r.scoreRaw + ' was capped at 100._');
+    }
+  } else {
+    lines.push('No rule weights matched.');
+  }
+  lines.push('');
   lines.push('## Findings');
   lines.push('');
   if (!r.findings.length) lines.push('No static findings matched the current rule set.');
@@ -628,7 +655,7 @@ function toMarkdown(r) {
   lines.push('');
   for (const l of r.limitations) lines.push('- ' + l);
   lines.push('');
-  const body = lines.join('\n');
+  const body = canonicalReportBody(lines.join('\n'));
   const reportSha256 = sha('sha256', Buffer.from(body));
   r.reportSha256 = reportSha256;
   return body + [
@@ -636,6 +663,7 @@ function toMarkdown(r) {
     '## Evidence integrity',
     '',
     '- Report body SHA-256: `' + reportSha256 + '`',
+    '- Verify: `aegis-re verify <evidence.json> --report <report.md>`',
     '- Engine: ' + r.engine.name + ' ' + r.engine.harnessVersion + ', rules v' + r.engine.rulesVersion,
     '- Schema: `' + r.schema + '`',
     '- Generated: ' + r.generatedAt,
@@ -650,7 +678,7 @@ function safeName(name) {
 function writeEvidence(result, markdown) {
   const md = markdown || toMarkdown(result);
   // Hash the report body, matching the integrity line printed in the report.
-  const reportSha256 = sha('sha256', Buffer.from(md.split('\n## Evidence integrity')[0]));
+  const reportSha256 = sha('sha256', Buffer.from(canonicalReportBody(md)));
   result.reportSha256 = reportSha256;
   const dir = path.join(DATA_DIR, 're-evidence');
   fs.mkdirSync(dir, { recursive: true });
@@ -668,6 +696,8 @@ function writeEvidence(result, markdown) {
     arch: result.arch,
     bits: result.bits,
     score: result.score,
+    scoreRaw: result.scoreRaw == null ? result.score : result.scoreRaw,
+    scoreBreakdown: Array.isArray(result.scoreBreakdown) ? result.scoreBreakdown : [],
     verdict: result.verdict,
     findings: result.findings,
     indicators: result.indicators,
@@ -722,6 +752,6 @@ function machoArch(c) {
 module.exports = {
   SCHEMA, RULES_VERSION, MAX_FILE_BYTES, KEYWORDS,
   sha, entropy, detectFormat, extractStrings, analyzeStrings,
-  buildFindings, scoreFindings, verdictFor, triage, toMarkdown,
+  buildFindings, scoreFindings, scoreBreakdown, verdictFor, triage, toMarkdown,
   writeEvidence, tools, dispatch,
 };

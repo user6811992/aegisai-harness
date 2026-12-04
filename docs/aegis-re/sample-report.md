@@ -1,6 +1,6 @@
 # Static triage — suspicious-demo.exe
 
-_Generated offline by Aegis RE v1.0.73 at 2026-12-04T02:21:23.801Z._
+_Generated offline by Aegis RE v1.0.73 at 2026-12-04T15:11:51.176Z._
 
 ## Verdict
 
@@ -58,6 +58,20 @@ _Generated offline by Aegis RE v1.0.73 at 2026-12-04T02:21:23.801Z._
 | execution | `powershell -enc SQBFAFgA` |
 | injection | `CreateRemoteThread` |
 | injection | `WriteProcessMemory` |
+
+## Score breakdown
+
+| Rule | Severity | Weight |
+|---|---|---:|
+| `PE-RWX` | high | 25 |
+| `PE-NO-IMPORTS` | low | 4 |
+| `PE-UNSIGNED` | info | 0 |
+| `PE-TIMESTAMP` | low | 4 |
+| `STR-PERSIST` | medium | 10 |
+| `STR-INJECT` | medium | 10 |
+| `STR-EXEC` | low | 4 |
+| `IOC-URL` | low | 4 |
+| **Total** | | **61/100** |
 
 ## Findings
 
@@ -119,7 +133,8 @@ _Generated offline by Aegis RE v1.0.73 at 2026-12-04T02:21:23.801Z._
 
 ## Evidence integrity
 
-- Report body SHA-256: `e0d718e2a8f9efa8815b2710dc323cb12729d89fb1841fd8cd06f9e5adaaf2bc`
+- Report body SHA-256: `573d618a9f29422151dd9455937c24314904ca1de7573d755bdfb03b3b2f5da1`
+- Verify: `aegis-re verify <evidence.json> --report <report.md>`
 - Engine: Aegis RE 1.0.73, rules v1
 - Schema: `aegis.re-triage/1`
-- Generated: 2026-12-04T02:21:23.801Z
+- Generated: 2026-12-04T15:11:51.176Z

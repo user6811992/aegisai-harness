@@ -24,6 +24,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
 Source: "..\..\src\*"; DestDir: "{app}\src"; Flags: recursesubdirs ignoreversion
+Source: "..\..\bin\*"; DestDir: "{app}\bin"; Flags: recursesubdirs ignoreversion skipifsourcedoesntexist
+Source: "..\..\schemas\*"; DestDir: "{app}\schemas"; Flags: recursesubdirs ignoreversion skipifsourcedoesntexist
 Source: "..\..\public\*"; DestDir: "{app}\public"; Flags: recursesubdirs ignoreversion
 Source: "..\..\scripts\*"; DestDir: "{app}\scripts"; Flags: recursesubdirs ignoreversion
 Source: "..\..\package.json"; DestDir: "{app}"; Flags: ignoreversion

@@ -151,8 +151,14 @@ hash-stamped JSON evidence bundle. Does not execute the sample or use the
 network.
 
 ```bash
-node src/index.js --re-triage suspicious.exe
+node bin/aegis-re.js triage suspicious.exe
+node bin/aegis-re.js verify data/re-evidence/<name>.json --report data/re-evidence/<name>.md
 ```
+
+The harness CLI still supports `--re-triage`, but the standalone bin is the
+supported triage entrypoint. It does not load the DB, MCP, updater, or agent.
+The sample repository includes an evidence schema at
+`schemas/aegis.re-triage-1.schema.json`.
 
 Sample report and 3-minute demo: https://getaegisre.com/
 
