@@ -64,7 +64,7 @@ fixture. They are clearly labeled as synthetic.
 Delivery is remote: screen share or remote desktop, with the installer script
 doing the local setup. No on-site visit is required.
 
-CTA on the page opens a private email draft. Card payment or invoice.
+CTA on the page books a 15-minute demo via Cal.com. Card payment or invoice by email.
 
 ## What this is not
 
