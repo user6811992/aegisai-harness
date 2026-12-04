@@ -1,6 +1,19 @@
 # Changelog
 
-All notable changes to AegisAi Harness are documented here.
+All notable changes to the project are documented here.
+
+## [2.0.0] - 2026-12-04
+
+### Changed
+- **QuarScope RE** — the offline static-triage product is renamed from Aegis RE.
+- Canonical CLI is `quarscope-re`; `aegis-re` remains a silent alias.
+- Evidence schema is `quarscope.re-triage/1`; the verifier still accepts legacy `aegis.re-triage/1` bundles and warns.
+- New installer `scripts/install-quarscope-re.ps1` installs to `%LOCALAPPDATA%\QuarScopeRE` and creates `quarscope-triage.cmd`. The old installer and `aegis-triage.cmd` remain aliases.
+- `QUARSCOPE_DATA_DIR` is the preferred data-directory override; `AEGISAI_DATA_DIR` is still honored.
+- Report engine name and verification hint now use QuarScope RE.
+
+### Verification
+- Targeted triage/verifier/parser tests cover the new schema, the legacy schema, the new bin, and the legacy bin alias.
 
 ## [1.0.74] - 2026-12-04
 

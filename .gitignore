@@ -15,6 +15,9 @@ testrun*.txt
 # Tauri build artifacts
 packaging/tauri/target/
 packaging/tauri/gen/
-# Aegis RE demo artifacts (generate with scripts/make-re-demo.js)
+# QuarScope RE demo artifacts (generate with scripts/make-re-demo.js)
+quarscope-re/demo/
+quarscope-re/demo-data/
+# Legacy paths
 aegis-re/demo/
 aegis-re/demo-data/

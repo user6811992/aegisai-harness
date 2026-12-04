@@ -10,7 +10,7 @@ A **feature-rich, local-only AI agent harness** — OpenCode-class runtime, but
 offline-first: no cloud dependencies, no telemetry. Phases 1–5 complete
 (92/96 roadmap items), 384 modules, 791 tests, CI green.
 
-> Status: v1.0.74 (see [ROADMAP.md](./ROADMAP.md)).
+> Status: v2.0.0 (see [ROADMAP.md](./ROADMAP.md)).
 > **Successor to [aegisai-next](https://github.com/user6811992/aegisai-next)** — that project is deprecated; all features have been ported here.
 > **Live docs:** https://getaegisre.com/aegisai-harness/
 
@@ -144,26 +144,30 @@ npm start -- --mcp-server
 # Connect to http://127.0.0.1:3001/mcp
 ```
 
-### Offline triage (Aegis RE)
+### Offline triage (QuarScope RE)
 
 Deterministic static triage for PE/ELF/Mach-O with a Markdown report and a
 hash-stamped JSON evidence bundle. Does not execute the sample or use the
 network.
 
 ```bash
-node bin/aegis-re.js triage suspicious.exe
-node bin/aegis-re.js verify data/re-evidence/<name>.json --report data/re-evidence/<name>.md
+node bin/quarscope-re.js triage suspicious.exe
+node bin/quarscope-re.js verify data/re-evidence/<name>.json --report data/re-evidence/<name>.md
 ```
 
 The harness CLI still supports `--re-triage`, but the standalone bin is the
 supported triage entrypoint. It does not load the DB, MCP, updater, or agent.
 The sample repository includes an evidence schema at
-`schemas/aegis.re-triage-1.schema.json`.
+`schemas/quarscope.re-triage-1.schema.json`; the verifier still accepts legacy
+`aegis.re-triage/1` bundles.
 
-Sample report and 3-minute demo: https://getaegisre.com/
+`aegis-re` remains a legacy alias for `quarscope-re`.
 
-See [aegis-re/README.md](./aegis-re/README.md) for the demo fixture and pilot
-offer.
+Sample report and 3-minute demo: [`docs/quarscope-re/`](./docs/quarscope-re/)
+(landing page pending at `quarscope.com`).
+
+See [quarscope-re/README.md](./quarscope-re/README.md) for the demo fixture and
+pilot offer.
 
 ### Headless / CI
 

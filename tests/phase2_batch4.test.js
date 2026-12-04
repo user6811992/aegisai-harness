@@ -9,7 +9,7 @@ test('dashboard: renders HTML panel with metrics', () => {
   assert.equal(r.ok, true);
   assert.ok(r.html.includes('Performance Dashboard'));
   assert.ok(r.html.includes('<table'));
-  assert.ok(r.html.includes('AegisAi Harness') || r.html.includes('v1.0.'));
+  assert.ok(r.html.includes('v' + require('../package.json').version));
 });
 test('dashboard: escapes values', () => {
   assert.equal(ap.esc('<x>'), '&lt;x&gt;');

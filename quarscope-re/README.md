@@ -1,15 +1,14 @@
-# Aegis RE
+# QuarScope RE
 
 Offline static triage for analysts who cannot upload the sample.
 
 This folder is the product surface: a one-page offer, a sample report, and a
-3-minute demo on
-[the landing page](https://getaegisre.com/). The standalone triage entrypoint
-does not load the harness:
+3-minute demo on the landing page (`quarscope.com`, pending registration). The
+standalone triage entrypoint does not load the harness:
 
 ```bash
-node bin/aegis-re.js triage <file>
-node bin/aegis-re.js verify <evidence.json> --report <report.md>
+node bin/quarscope-re.js triage <file>
+node bin/quarscope-re.js verify <evidence.json> --report <report.md>
 ```
 
 It reads the file, parses PE/ELF/Mach-O headers, hashes it, extracts strings and
@@ -23,19 +22,23 @@ No network, no child processes, no sample execution.
 ## Install (Windows)
 
 The pilot installer pins the source tag, checks Node.js 22.13+, installs under
-`%LOCALAPPDATA%\AegisRE`, runs a self-test, and creates `aegis-triage.cmd`.
-No admin rights and no PATH changes.
+`%LOCALAPPDATA%\QuarScopeRE`, runs a self-test, and creates
+`quarscope-triage.cmd`. No admin rights and no PATH changes.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install-aegis-re.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\install-quarscope-re.ps1
 ```
 
 On an air-gapped machine, pass the release zip and its SHA-256:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install-aegis-re.ps1 `
-  -ZipPath .\aegisai-harness-1.0.74.zip -Sha256 <sha256>
+powershell -ExecutionPolicy Bypass -File .\scripts\install-quarscope-re.ps1 `
+  -ZipPath .\quarscope-re-2.0.0.zip -Sha256 <sha256>
 ```
+
+Legacy names still work: `scripts/install-aegis-re.ps1` forwards to the new
+installer, and the installed `aegis-triage.cmd` is an alias for
+`quarscope-triage.cmd`.
 
 ## Demo
 
@@ -44,8 +47,8 @@ suspicious strings; not malware):
 
 ```bash
 node scripts/make-re-demo.js
-node bin/aegis-re.js triage aegis-re/demo/suspicious-demo.exe
-node bin/aegis-re.js verify docs/aegis-re/sample-evidence.json --report docs/aegis-re/sample-report.md
+node bin/quarscope-re.js triage quarscope-re/demo/suspicious-demo.exe
+node bin/quarscope-re.js verify docs/quarscope-re/sample-evidence.json --report docs/quarscope-re/sample-report.md
 ```
 
 The checked-in sample report and evidence bundle were generated from that
@@ -68,7 +71,7 @@ fixture. They are clearly labeled as synthetic.
 Delivery is remote: screen share or remote desktop, with the installer script
 doing the local setup. No on-site visit is required.
 
-CTA on the page books a 15-minute demo via Cal.com. Card payment or invoice by email.
+CTA on the page books a 15-minute demo. Card payment or invoice by email.
 
 ## What this is not
 
@@ -82,18 +85,17 @@ CTA on the page books a 15-minute demo via Cal.com. Card payment or invoice by e
 
 ## Files
 
-- `../docs/aegis-re/index.html` — redirect to the canonical page at
-  https://getaegisre.com/ (source:
-  https://github.com/user6811992/user6811992.github.io).
-- `../docs/aegis-re/sample-report.md` — generated report for the synthetic fixture.
-- `../docs/aegis-re/sample-evidence.json` — matching evidence bundle.
+- `../docs/quarscope-re/index.html` — landing-page stub.
+- `../docs/quarscope-re/sample-report.md` — generated report for the synthetic fixture.
+- `../docs/quarscope-re/sample-evidence.json` — matching evidence bundle.
 - `../src/re_triage.js` — triage engine.
 - `../src/re_triage_verify.js` — offline report/input/score verifier.
-- `../bin/aegis-re.js` — standalone triage/verify entrypoint.
-- `../schemas/aegis.re-triage-1.schema.json` — evidence schema.
+- `../bin/quarscope-re.js` — standalone triage/verify entrypoint.
+- `../schemas/quarscope.re-triage-1.schema.json` — evidence schema.
+- `../schemas/aegis.re-triage-1.schema.json` — legacy schema, still accepted.
 - `../tests/re_triage.test.js` — unit + integration tests.
 - `../tests/re_triage_verify.test.js` — verifier, schema, and standalone-bin tests.
 - `../scripts/make-re-demo.js` — fixture generator and self-check.
-- `../scripts/install-aegis-re.ps1` — pinned, self-testing pilot installer. It
-  uses the standalone bin when the source includes it, otherwise falls back to
-  the harness CLI.
+- `../scripts/install-quarscope-re.ps1` — pinned, self-testing pilot installer.
+  It uses the standalone bin when the source includes it, otherwise falls back
+  to the harness CLI.

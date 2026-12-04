@@ -2,7 +2,7 @@
 // Central configuration for the harness. Reads env vars with sensible defaults.
 const path = require('path');
 
-const DATA_DIR = process.env.AEGISAI_DATA_DIR || path.join(process.cwd(), 'data');
+const DATA_DIR = process.env.QUARSCOPE_DATA_DIR || process.env.AEGISAI_DATA_DIR || path.join(process.cwd(), 'data');
 const PORT = parseInt(process.env.PORT || process.env.AEGISAI_PORT || '8080', 10);
 const HOST = process.env.HOST || process.env.AEGISAI_HOST || '127.0.0.1';
 const TOKEN = process.env.LOCALAI_TOKEN || process.env.AEGISAI_TOKEN || '';

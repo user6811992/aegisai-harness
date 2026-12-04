@@ -1,6 +1,6 @@
 # Static triage — suspicious-demo.exe
 
-_Generated offline by Aegis RE v1.0.74 at 2026-12-04T15:33:47.681Z._
+_Generated offline by QuarScope RE v2.0.0 at 2026-12-04T18:27:23.183Z._
 
 ## Verdict
 
@@ -13,11 +13,11 @@ _Generated offline by Aegis RE v1.0.74 at 2026-12-04T15:33:47.681Z._
 | Field | Value |
 |---|---|
 | Name | `suspicious-demo.exe` |
-| Path | `C:\Users\Public\Documents\aegis-re-sample\suspicious-demo.exe` |
+| Path | `C:\Users\Public\Documents\quarscope-re-sample\suspicious-demo.exe` |
 | Size | 1.0 KB |
 | Format | PE / 64-bit |
 | Architecture | x64 |
-| File entropy | 4.877 / 8 |
+| File entropy | 4.878 / 8 |
 | Subsystem | console |
 | Entry point | `0x1000` |
 | Image base | `0x140000000` |
@@ -30,15 +30,15 @@ _Generated offline by Aegis RE v1.0.74 at 2026-12-04T15:33:47.681Z._
 
 | Algorithm | Value |
 |---|---|
-| SHA256 | `788ee48a42f0698244eac7ad2b6311e9ce98eb9e0074f8e461b6632363a39824` |
-| SHA1 | `1a930c0739de4996422a9fd07f2ea69e9ba1814d` |
-| MD5 | `a76f9009c11f39b8258f532df6464b3d` |
+| SHA256 | `589f09f854a493be43c7794d164d5a9d53e399741ee090faba16267752f50fdb` |
+| SHA1 | `ce25f2a104e7a1ff55fe0f5dfef2684aec862d81` |
+| MD5 | `ed54825879834e16f295741586af6f14` |
 
 ## Sections
 
 | Name | Virtual address | Raw size | Entropy | Flags |
 |---|---:|---:|---:|---|
-| `.text` | `0x1000` | 512 B | 7.301 | RWX |
+| `.text` | `0x1000` | 512 B | 7.318 | RWX |
 
 ## Indicators
 
@@ -78,7 +78,7 @@ _Generated offline by Aegis RE v1.0.74 at 2026-12-04T15:33:47.681Z._
 ### **HIGH** — Writable and executable section(s)
 
 - **Rule:** `PE-RWX`
-- **Evidence:** .text entropy=7.301
+- **Evidence:** .text entropy=7.318
 - **Why it matters:** RWX sections are uncommon in normal builds and are used for runtime code injection or unpacking.
 
 ### **LOW** — No import table
@@ -135,8 +135,8 @@ _Generated offline by Aegis RE v1.0.74 at 2026-12-04T15:33:47.681Z._
 
 ## Evidence integrity
 
-- Report body SHA-256: `96a3a0b3014e8c9accee24fe189b4dc7effb515a20d87f8c9bc53786d912d250`
-- Verify: `aegis-re verify <evidence.json> --report <report.md>`
-- Engine: Aegis RE 1.0.74, rules v1
-- Schema: `aegis.re-triage/1`
-- Generated: 2026-12-04T15:33:47.681Z
+- Report body SHA-256: `844ad2d584738ecc9ac956a67639dcce2f351c6d83eb8a700e7e02bffa8e377c`
+- Verify: `quarscope-re verify <evidence.json> --report <report.md>`
+- Engine: QuarScope RE 2.0.0, rules v1
+- Schema: `quarscope.re-triage/1`
+- Generated: 2026-12-04T18:27:23.183Z

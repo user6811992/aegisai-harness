@@ -1,12 +1,13 @@
 {
   "name": "aegisai-harness",
-  "version": "1.0.74",
+  "version": "2.0.0",
   "description": "AegisAi Harness — feature-rich, local-only AI agent harness",
   "type": "commonjs",
   "main": "src/index.js",
   "bin": {
     "aegisai-harness": "src/index.js",
     "aegisai": "src/index.js",
+    "quarscope-re": "bin/quarscope-re.js",
     "aegis-re": "bin/aegis-re.js"
   },
   "files": [

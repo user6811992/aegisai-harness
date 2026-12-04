@@ -6,7 +6,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 
-process.env.AEGISAI_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'aegisai-re-test-'));
+process.env.QUARSCOPE_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'quarscope-re-test-'));
 const re = require('../src/re_triage');
 
 test('detectFormat identifies PE, ELF, Mach-O, and unknown buffers', () => {
@@ -58,6 +58,8 @@ test('report is deterministic, includes integrity, and writes evidence files', (
   const md = re.toMarkdown(r);
   assert.match(md, /## Evidence integrity/);
   assert.match(md, /Not a malware verdict/);
+  assert.match(md, /QuarScope RE/);
+  assert.match(md, /quarscope\.re-triage\/1/);
   assert.equal(r.reportSha256, crypto.createHash('sha256').update(md.split('\n## Evidence integrity')[0]).digest('hex'));
   const paths = re.writeEvidence(r, md);
   assert.ok(fs.existsSync(paths.json));

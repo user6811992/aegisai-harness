@@ -1,5 +1,5 @@
 // src/re_triage.js
-// Aegis RE — deterministic, offline static triage with an evidence bundle.
+// QuarScope RE — deterministic, offline static triage with an evidence bundle.
 // No network, no child processes, no external tools. Parses PE/ELF/Mach-O
 // headers, hashes the sample, extracts strings/indicators, scores findings,
 // and writes a Markdown report plus JSON evidence.
@@ -11,7 +11,7 @@ const { VERSION } = require('./version');
 const ioc = require('./ioc_import');
 const { canonicalReportBody } = require('./re_triage_verify');
 
-const SCHEMA = 'aegis.re-triage/1';
+const SCHEMA = 'quarscope.re-triage/1';
 const RULES_VERSION = 1;
 const MAX_FILE_BYTES = 256 * 1024 * 1024;
 const MAX_STRING_SCAN = 64 * 1024 * 1024;
@@ -544,7 +544,7 @@ function triage(filePath) {
     ok: true,
     schema: SCHEMA,
     generatedAt: new Date().toISOString(),
-    engine: { name: 'Aegis RE', harnessVersion: VERSION, rulesVersion: RULES_VERSION },
+    engine: { name: 'QuarScope RE', harnessVersion: VERSION, rulesVersion: RULES_VERSION },
     input: { path: abs, name: path.basename(abs), size: buf.length, hashes },
     format: fmt.format,
     arch: (pe && pe.ok && pe.arch) || (elf && elf.ok && elf.arch) || (macho && macho.ok && macho.arch) || 'unknown',
@@ -725,7 +725,7 @@ function toMarkdown(r) {
     '## Evidence integrity',
     '',
     '- Report body SHA-256: `' + reportSha256 + '`',
-    '- Verify: `aegis-re verify <evidence.json> --report <report.md>`',
+    '- Verify: `quarscope-re verify <evidence.json> --report <report.md>`',
     '- Engine: ' + r.engine.name + ' ' + r.engine.harnessVersion + ', rules v' + r.engine.rulesVersion,
     '- Schema: `' + r.schema + '`',
     '- Generated: ' + r.generatedAt,

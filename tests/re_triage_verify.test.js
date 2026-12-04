@@ -6,8 +6,8 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aegisai-re-verify-'));
-process.env.AEGISAI_DATA_DIR = tmp;
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'quarscope-re-verify-'));
+process.env.QUARSCOPE_DATA_DIR = tmp;
 
 const re = require('../src/re_triage');
 const verify = require('../src/re_triage_verify');
@@ -80,31 +80,71 @@ test('verifier warns, but does not fail, when the input is unavailable', () => {
 });
 
 test('published evidence schema parses and declares v1', () => {
-  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'schemas', 'aegis.re-triage-1.schema.json'), 'utf8'));
-  assert.equal(schema.properties.schema.const, 'aegis.re-triage/1');
+  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'schemas', 'quarscope.re-triage-1.schema.json'), 'utf8'));
+  assert.equal(schema.properties.schema.const, 'quarscope.re-triage/1');
   assert.ok(schema.properties.scoreBreakdown);
   assert.ok(schema.required.includes('reportSha256'));
 });
 
+test('legacy evidence schema remains published', () => {
+  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'schemas', 'aegis.re-triage-1.schema.json'), 'utf8'));
+  assert.equal(schema.properties.schema.const, 'aegis.re-triage/1');
+});
+
+test('verifier accepts the legacy schema with a warning', () => {
+  const { paths } = pair();
+  const evidence = JSON.parse(fs.readFileSync(paths.json, 'utf8'));
+  evidence.schema = 'aegis.re-triage/1';
+  fs.writeFileSync(paths.json, JSON.stringify(evidence));
+  const result = verify.verifyEvidence(paths.json, { input: process.execPath });
+  assert.equal(result.ok, true, JSON.stringify(result.checks, null, 2));
+  assert.ok(result.warnings.some((warning) => /Legacy Aegis RE schema/.test(warning)));
+});
+
+test('config prefers QUARSCOPE_DATA_DIR and still honors AEGISAI_DATA_DIR', () => {
+  const configPath = require.resolve('../src/core/config');
+  const oldQ = process.env.QUARSCOPE_DATA_DIR;
+  const oldA = process.env.AEGISAI_DATA_DIR;
+  try {
+    process.env.QUARSCOPE_DATA_DIR = 'C:\\quarscope-data';
+    process.env.AEGISAI_DATA_DIR = 'C:\\aegis-data';
+    delete require.cache[configPath];
+    assert.equal(require(configPath).DATA_DIR, 'C:\\quarscope-data');
+    delete process.env.QUARSCOPE_DATA_DIR;
+    delete require.cache[configPath];
+    assert.equal(require(configPath).DATA_DIR, 'C:\\aegis-data');
+  } finally {
+    if (oldQ === undefined) delete process.env.QUARSCOPE_DATA_DIR; else process.env.QUARSCOPE_DATA_DIR = oldQ;
+    if (oldA === undefined) delete process.env.AEGISAI_DATA_DIR; else process.env.AEGISAI_DATA_DIR = oldA;
+    delete require.cache[configPath];
+  }
+});
+
+test('legacy bin alias still runs', () => {
+  const result = spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'aegis-re.js'), '--version'], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout.trim(), /^\d+\.\d+\.\d+/);
+});
+
 test('standalone bin runs triage and verify without the harness', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-re-bin-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quarscope-re-bin-'));
   try {
     const files = [
-      'bin/aegis-re.js',
+      'bin/quarscope-re.js',
       'src/re_triage.js',
       'src/re_triage_verify.js',
       'src/version.js',
       'src/core/config.js',
       'src/ioc_import.js',
-      'schemas/aegis.re-triage-1.schema.json',
+      'schemas/quarscope.re-triage-1.schema.json',
     ];
     for (const file of files) {
       const dest = path.join(dir, file);
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.copyFileSync(path.join(__dirname, '..', file), dest);
     }
-    const env = Object.assign({}, process.env, { AEGISAI_DATA_DIR: path.join(dir, 'data') });
-    const bin = path.join(dir, 'bin', 'aegis-re.js');
+    const env = Object.assign({}, process.env, { QUARSCOPE_DATA_DIR: path.join(dir, 'data') });
+    const bin = path.join(dir, 'bin', 'quarscope-re.js');
     const triage = spawnSync(process.execPath, [bin, 'triage', process.execPath, '--json'], { cwd: dir, env, encoding: 'utf8' });
     assert.equal(triage.status, 0, triage.stderr || triage.stdout);
     const output = JSON.parse(triage.stdout);

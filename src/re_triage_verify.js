@@ -1,9 +1,12 @@
 // src/re_triage_verify.js
-// Offline verification for Aegis RE evidence bundles. This module deliberately
+// Offline verification for QuarScope RE evidence bundles. This module deliberately
 // depends only on Node's standard library so the verifier can run beside a
 // sample on an air-gapped machine without the harness.
 const fs = require('fs');
 const crypto = require('crypto');
+
+const SCHEMA = 'quarscope.re-triage/1';
+const LEGACY_SCHEMA = 'aegis.re-triage/1';
 
 const REPORT_MARKER = '\n## Evidence integrity';
 const REQUIRED = [
@@ -53,10 +56,13 @@ function verifyEvidence(evidencePath, opts = {}) {
     return { ok: false, evidencePath, reportPath: null, inputPath: null, checks, warnings };
   }
 
-  const schemaOk = evidence.schema === 'aegis.re-triage/1';
+  const schemaOk = evidence.schema === SCHEMA || evidence.schema === LEGACY_SCHEMA;
   add('schema', schemaOk, schemaOk
     ? evidence.schema
-    : 'expected aegis.re-triage/1, got ' + String(evidence.schema || 'missing'));
+    : 'expected ' + SCHEMA + ' (or legacy ' + LEGACY_SCHEMA + '), got ' + String(evidence.schema || 'missing'));
+  if (evidence.schema === LEGACY_SCHEMA) {
+    warnings.push('Legacy Aegis RE schema; regenerate the bundle under QuarScope RE when convenient.');
+  }
 
   const missing = REQUIRED.filter((key) => !(key in evidence));
   add('required-fields', missing.length === 0, missing.length
@@ -155,5 +161,5 @@ function verifyEvidence(evidencePath, opts = {}) {
 }
 
 module.exports = {
-  REPORT_MARKER, canonicalReportBody, sha256, verifyEvidence,
+  REPORT_MARKER, SCHEMA, LEGACY_SCHEMA, canonicalReportBody, sha256, verifyEvidence,
 };

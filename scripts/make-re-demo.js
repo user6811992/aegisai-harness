@@ -1,5 +1,5 @@
 // scripts/make-re-demo.js
-// Builds a synthetic, non-executable PE fixture for Aegis RE demos. It has an
+// Builds a synthetic, non-executable PE fixture for QuarScope RE demos. It has an
 // RWX section, high entropy, no imports, and suspicious strings on purpose.
 // NOT malware, and it is not meant to run.
 const fs = require('fs');
@@ -7,7 +7,7 @@ const path = require('path');
 const crypto = require('crypto');
 const re = require('../src/re_triage');
 
-const OUT_DIR = path.join(__dirname, '..', 'aegis-re', 'demo');
+const OUT_DIR = path.join(__dirname, '..', 'quarscope-re', 'demo');
 const OUT = path.join(OUT_DIR, 'suspicious-demo.exe');
 
 function build() {
@@ -48,7 +48,7 @@ function build() {
   buf.writeUInt32LE(0xe0000060, sec + 36);
 
   // Deterministic pseudo-random body so the section scores as high entropy.
-  let seed = Buffer.from('aegis-re-demo');
+  let seed = Buffer.from('quarscope-re-demo');
   for (let i = 0x200; i < 0x400; i += 32) {
     seed = crypto.createHash('sha256').update(seed).digest();
     seed.copy(buf, i);

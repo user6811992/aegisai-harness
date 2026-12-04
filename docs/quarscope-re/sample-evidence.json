@@ -1,19 +1,19 @@
 {
-  "schema": "aegis.re-triage/1",
-  "generatedAt": "2026-12-04T15:33:47.681Z",
+  "schema": "quarscope.re-triage/1",
+  "generatedAt": "2026-12-04T18:27:23.183Z",
   "engine": {
-    "name": "Aegis RE",
-    "harnessVersion": "1.0.74",
+    "name": "QuarScope RE",
+    "harnessVersion": "2.0.0",
     "rulesVersion": 1
   },
   "input": {
-    "path": "C:\\Users\\Public\\Documents\\aegis-re-sample\\suspicious-demo.exe",
+    "path": "C:\\Users\\Public\\Documents\\quarscope-re-sample\\suspicious-demo.exe",
     "name": "suspicious-demo.exe",
     "size": 1024,
     "hashes": {
-      "md5": "a76f9009c11f39b8258f532df6464b3d",
-      "sha1": "1a930c0739de4996422a9fd07f2ea69e9ba1814d",
-      "sha256": "788ee48a42f0698244eac7ad2b6311e9ce98eb9e0074f8e461b6632363a39824"
+      "md5": "ed54825879834e16f295741586af6f14",
+      "sha1": "ce25f2a104e7a1ff55fe0f5dfef2684aec862d81",
+      "sha256": "589f09f854a493be43c7794d164d5a9d53e399741ee090faba16267752f50fdb"
     }
   },
   "format": "PE",
@@ -69,7 +69,7 @@
       "id": "PE-RWX",
       "severity": "high",
       "title": "Writable and executable section(s)",
-      "evidence": ".text entropy=7.301",
+      "evidence": ".text entropy=7.318",
       "why": "RWX sections are uncommon in normal builds and are used for runtime code injection or unpacking."
     },
     {
@@ -189,7 +189,7 @@
       "virtualSize": 512,
       "rawSize": 512,
       "rawPointer": 512,
-      "entropy": 7.301,
+      "entropy": 7.318,
       "characteristics": 3758096480,
       "flags": {
         "read": true,
@@ -202,8 +202,8 @@
     "dlls": [],
     "total": 0
   },
-  "reportSha256": "96a3a0b3014e8c9accee24fe189b4dc7effb515a20d87f8c9bc53786d912d250",
-  "markdownPath": "C:\\Users\\poonjab\\AppData\\Local\\Temp\\opencode\\aegis-deploy\\docs\\aegis-re\\re-evidence\\suspicious-demo.exe-788ee48a42f0-20261204-153347.md",
+  "reportSha256": "844ad2d584738ecc9ac956a67639dcce2f351c6d83eb8a700e7e02bffa8e377c",
+  "markdownPath": "docs/quarscope-re/sample-report.md",
   "limitations": [
     "Static heuristic triage only; this is not a malware verdict.",
     "No execution, unpacking, emulation, or dynamic behavior analysis.",

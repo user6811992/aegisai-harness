@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aegisai-re-parsers-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'quarscope-re-parsers-'));
 process.env.AEGISAI_DATA_DIR = tmp;
 const re = require('../src/re_triage');
 
