@@ -40,6 +40,7 @@ function check() {
       if (m[1] !== version) issues.push(`ROADMAP.md: current version #${i + 1} is ${m[1]}, expected ${version}`);
     });
   }
+  expect('scripts/install-aegis-re.ps1', new RegExp("\\$Version = '" + SV + "'"), 'installer version');
   expect('packaging/tauri/tauri.conf.json', new RegExp('"version": "' + SV + '"'), 'tauri version');
   expect('packaging/tauri/Cargo.toml', new RegExp('version = "' + SV + '"'), 'tauri cargo version');
 

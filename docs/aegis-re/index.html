@@ -101,6 +101,8 @@
   footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
   code { font-family: var(--mono); font-size: .92em; background: rgba(255,255,255,.06); padding: 2px 5px; border-radius: 4px; }
   .codeblock { background: #0b0e12; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; font: 13px/1.6 var(--mono); color: #c8d2de; overflow: auto; }
+  .demo-frame { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #000; }
+  .demo-frame video { display: block; width: 100%; height: auto; }
   @media (max-width: 900px) {
     .hero, .split, .offer { grid-template-columns: 1fr; }
     .grid { grid-template-columns: 1fr 1fr; }
@@ -116,6 +118,7 @@
   <nav>
     <div class="brand"><span class="brand-mark">AR</span> AEGIS RE</div>
     <div class="nav-links">
+      <a href="#demo">Demo</a>
       <a href="#how">How it works</a>
       <a href="#sample">Sample report</a>
       <a href="#offer">Pilot</a>
@@ -145,7 +148,7 @@
 <span class="dim">Static heuristics only. Not a malware verdict.</span>
 
 <span class="dim">Format</span>       PE / 64-bit / x64
-<span class="dim">SHA-256</span>      afc7913f…f9c8a31a
+<span class="dim">SHA-256</span>      788ee48a…3a39824
 <span class="dim">Section</span>      .text  <span class="red">RWX</span>  entropy 7.301
 <span class="dim">Imports</span>      0 DLLs
 <span class="dim">Strings</span>      schtasks /create
@@ -171,6 +174,21 @@
 </div>
 
 <div class="wrap">
+  <section id="demo">
+    <div class="section-head">
+      <div>
+        <h2>See a full triage in three minutes</h2>
+        <p>Clean binary, unknown PE, and the evidence bundle — recorded offline with captions, no audio.</p>
+      </div>
+    </div>
+    <div class="demo-frame">
+      <video controls preload="none" poster="./demo-poster.png" width="1280" height="720">
+        <source src="./demo.mp4" type="video/mp4">
+        <a href="./demo.mp4">Download the demo (MP4, 13.6 MB)</a>
+      </video>
+    </div>
+  </section>
+
   <section id="how">
     <div class="section-head">
       <div>
@@ -200,7 +218,7 @@
         <p class="fine">The sample report on this page was generated from a synthetic test fixture, not malware.</p>
       </div>
       <div class="sample">
-        <div class="bar"><span>sample-report.md</span><span><a href="./sample-report.md">open full report</a></span></div>
+        <div class="bar"><span>sample-report.md</span><span><a href="./sample-report.md">report</a> · <a href="./sample-evidence.json">evidence.json</a></span></div>
         <pre>## Verdict
 **High-risk static indicators** — score 61/100
 
@@ -211,8 +229,8 @@ Entropy     4.926 / 8
 Imports     0 DLL(s), 0 function(s)
 
 ## Hashes
-SHA256      afc7913f254034609b1c6e5834b739
-            21698559aaca961ac3da0185b1f9c8a31a
+SHA256      788ee48a42f0698244eac7ad2b6311e9
+            ce98eb9e0074f8e461b6632363a39824
 
 ## Findings
 [HIGH]   Writable and executable section(s)
@@ -225,8 +243,8 @@ SHA256      afc7913f254034609b1c6e5834b739
          powershell -enc SQBFAFgA
 
 ## Evidence integrity
-Report body SHA-256: 53753424…0c9356
-Engine: Aegis RE 1.0.72, rules v1</pre>
+Report body SHA-256: e0d718e2…5adaaf2bc
+Engine: Aegis RE 1.0.73, rules v1</pre>
       </div>
     </div>
   </section>

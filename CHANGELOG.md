@@ -2,6 +2,16 @@
 
 All notable changes to AegisAi Harness are documented here.
 
+## [1.0.73] - 2026-12-03
+
+### Added
+- **Aegis RE offline static triage** (`src/re_triage.js`, `--re-triage`, MCP `re_triage`): PE/ELF/Mach-O parsing, MD5/SHA-1/SHA-256, entropy, ASCII/UTF-16 strings, IOC and keyword indicators, scored findings, a Markdown report, and a hash-stamped JSON evidence bundle. The sample is read, never executed; no network calls.
+- **Pilot installer** (`scripts/install-aegis-re.ps1`): installs a pinned source snapshot, checks Node, runs a self-test, and creates an `aegis-triage.cmd` wrapper without changing PATH.
+- **Product page, sample report, and 3-minute demo** under `docs/aegis-re/`.
+
+### Verification
+- New triage tests cover format detection, entropy, IOC filtering, real-binary hashing, report integrity, MCP dispatch, and score bounds. Signed Windows binaries score low; the synthetic fixture scores 61/100. Version consistency ok.
+
 ## [1.0.72] - 2026-11-30
 
 ### Added

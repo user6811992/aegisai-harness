@@ -2,7 +2,9 @@
 
 Offline static triage for analysts who cannot upload the sample.
 
-This folder is the product surface: a one-page offer and a sample report. The
+This folder is the product surface: a one-page offer, a sample report, and a
+3-minute demo on
+[the landing page](https://user6811992.github.io/aegisai-harness/aegis-re/). The
 working command lives in the harness:
 
 ```bash
@@ -17,6 +19,23 @@ indicators, scores documented findings, and writes:
 
 No network, no child processes, no sample execution.
 
+## Install (Windows)
+
+The pilot installer pins the source tag, checks Node.js 22.13+, installs under
+`%LOCALAPPDATA%\AegisRE`, runs a self-test, and creates `aegis-triage.cmd`.
+No admin rights and no PATH changes.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install-aegis-re.ps1
+```
+
+On an air-gapped machine, pass the release zip and its SHA-256:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install-aegis-re.ps1 `
+  -ZipPath .\aegisai-harness-1.0.73.zip -Sha256 <sha256>
+```
+
 ## Demo
 
 Generate the synthetic fixture (a non-executable PE with an RWX section and
@@ -27,8 +46,8 @@ node scripts/make-re-demo.js
 node src/index.js --re-triage aegis-re/demo/suspicious-demo.exe
 ```
 
-The checked-in `sample-report.md` was generated from that fixture. It is
-deterministic enough for a sales page but clearly labeled as synthetic.
+The checked-in sample report and evidence bundle were generated from that
+fixture. They are clearly labeled as synthetic.
 
 ## Pilot
 
@@ -41,6 +60,9 @@ deterministic enough for a sales page but clearly labeled as synthetic.
 - 60-minute handover and one follow-up session.
 - Bring 3–5 representative samples; nothing is uploaded.
 - Pilot fee is credited toward the first annual license if the team continues.
+
+Delivery is remote: screen share or remote desktop, with the installer script
+doing the local setup. No on-site visit is required.
 
 CTA on the page opens a GitHub issue with a pilot template.
 
@@ -58,6 +80,8 @@ CTA on the page opens a GitHub issue with a pilot template.
 
 - `../docs/aegis-re/index.html` — single-file landing page, no external assets.
 - `../docs/aegis-re/sample-report.md` — generated report for the synthetic fixture.
+- `../docs/aegis-re/sample-evidence.json` — matching evidence bundle.
 - `../src/re_triage.js` — triage engine.
 - `../tests/re_triage.test.js` — unit + integration tests.
 - `../scripts/make-re-demo.js` — fixture generator and self-check.
+- `../scripts/install-aegis-re.ps1` — pinned, self-testing pilot installer.

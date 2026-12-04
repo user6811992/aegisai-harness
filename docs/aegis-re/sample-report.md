@@ -1,10 +1,10 @@
-﻿# Static triage ΓÇö suspicious-demo.exe
+# Static triage — suspicious-demo.exe
 
-_Generated offline by Aegis RE v1.0.72 at 2026-12-04T01:43:09.152Z._
+_Generated offline by Aegis RE v1.0.73 at 2026-12-04T02:21:23.801Z._
 
 ## Verdict
 
-**High-risk static indicators** ΓÇö static review score **61/100**
+**High-risk static indicators** — static review score **61/100**
 
 > Static heuristics only. Not a malware verdict. A clean score does not prove the file is safe.
 
@@ -13,53 +13,97 @@ _Generated offline by Aegis RE v1.0.72 at 2026-12-04T01:43:09.152Z._
 | Field | Value |
 |---|---|
 | Name | `suspicious-demo.exe` |
-| Path | `C:\cases\suspicious-demo.exe` |
+| Path | `C:\Users\Public\Documents\aegis-re-sample\suspicious-demo.exe` |
+| Size | 1.0 KB |
+| Format | PE / 64-bit |
+| Architecture | x64 |
+| File entropy | 4.877 / 8 |
+| Subsystem | console |
+| Entry point | `0x1000` |
+| Image base | `0x140000000` |
+| Compile timestamp | not set |
+| Authenticode (embedded) | not present; catalog signatures are not checked |
+| .NET | no |
+| Imports | 0 DLL(s), 0 function(s) |
+
+## Hashes
+
+| Algorithm | Value |
+|---|---|
+| SHA256 | `788ee48a42f0698244eac7ad2b6311e9ce98eb9e0074f8e461b6632363a39824` |
+| SHA1 | `1a930c0739de4996422a9fd07f2ea69e9ba1814d` |
+| MD5 | `a76f9009c11f39b8258f532df6464b3d` |
+
+## Sections
+
+| Name | Virtual address | Raw size | Entropy | Flags |
+|---|---:|---:|---:|---|
+| `.text` | `0x1000` | 512 B | 7.301 | RWX |
+
+## Indicators
+
+**URLs**
+
+- `http://demo.invalid/gate.php`
+
+**Filesystem paths**
+
+- `C:\Users\Public\drop.exe`
+
+**Suspicious strings**
+
+| Group | String |
+|---|---|
+| persistence | `schtasks /create /tn Updater` |
+| execution | `powershell -enc SQBFAFgA` |
+| injection | `CreateRemoteThread` |
+| injection | `WriteProcessMemory` |
 
 ## Findings
 
-### **HIGH** ΓÇö Writable and executable section(s)
+### **HIGH** — Writable and executable section(s)
 
 - **Rule:** `PE-RWX`
 - **Evidence:** .text entropy=7.301
 - **Why it matters:** RWX sections are uncommon in normal builds and are used for runtime code injection or unpacking.
 
-### **LOW** ΓÇö No import table
+### **LOW** — No import table
 
 - **Rule:** `PE-NO-IMPORTS`
 - **Evidence:** The import directory is empty or unreadable.
 - **Why it matters:** Packers and shellcode loaders often resolve APIs dynamically instead of importing them.
 
-### **INFO** ΓÇö No embedded Authenticode signature
+### **INFO** — No embedded Authenticode signature
 
 - **Rule:** `PE-UNSIGNED`
 - **Evidence:** Security directory is absent or empty.
 - **Why it matters:** Windows catalog signatures are not checked here; absence of an embedded signature is context, not proof of malice.
 
-### **LOW** ΓÇö Missing or implausible PE timestamp
+### **LOW** — Missing or implausible PE timestamp
 
 - **Rule:** `PE-TIMESTAMP`
 - **Evidence:** raw=0
 - **Why it matters:** A zero or impossible timestamp can indicate a manipulated or generated PE.
 
-### **MEDIUM** ΓÇö Persistence-related strings
+### **MEDIUM** — Persistence-related strings
 
 - **Rule:** `STR-PERSIST`
 - **Evidence:** schtasks /create /tn Updater
 - **Why it matters:** Strings referencing scheduled tasks, Run keys, or service creation can indicate persistence setup.
 
-### **MEDIUM** ΓÇö Injection-related strings
+### **MEDIUM** — Injection-related strings
 
 - **Rule:** `STR-INJECT`
 - **Evidence:** CreateRemoteThread \| WriteProcessMemory
 - **Why it matters:** These strings align with process injection or memory manipulation workflows.
 
-### **LOW** ΓÇö Command/interpreter strings
+### **LOW** — Command/interpreter strings
 
 - **Rule:** `STR-EXEC`
 - **Evidence:** powershell -enc SQBFAFgA
 - **Why it matters:** Scripting and command interpreters are common in installers and also in loaders.
 
-### **LOW** ΓÇö Embedded URL(s)
+### **LOW** — Embedded URL(s)
 
 - **Rule:** `IOC-URL`
 - **Evidence:** http://demo.invalid/gate.php
@@ -75,8 +119,7 @@ _Generated offline by Aegis RE v1.0.72 at 2026-12-04T01:43:09.152Z._
 
 ## Evidence integrity
 
-- Report body SHA-256: `53753424674db91341e9b0e06da57cfd5cc74f3c53465a0797f42c41dd0c9356`
-- Engine: Aegis RE 1.0.72, rules v1
+- Report body SHA-256: `e0d718e2a8f9efa8815b2710dc323cb12729d89fb1841fd8cd06f9e5adaaf2bc`
+- Engine: Aegis RE 1.0.73, rules v1
 - Schema: `aegis.re-triage/1`
-- Generated: 2026-12-04T01:43:09.152Z
-
+- Generated: 2026-12-04T02:21:23.801Z
