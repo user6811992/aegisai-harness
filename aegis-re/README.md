@@ -1,4 +1,4 @@
-# Aegis RE
+# QuarScope RE
 
 Offline static triage for analysts who cannot upload the sample.
 

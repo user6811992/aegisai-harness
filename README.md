@@ -1,4 +1,9 @@
-# AegisAi Harness
+# QuarScope Harness
+
+> **QuarScope Harness** (formerly AegisAi Harness) is the local-first agent runtime.
+> **QuarScope RE** (formerly AegisAI RE) is the offline static-triage product.
+> The **Aegis Method Pack** remains a third-party MIT component and is not part of the QuarScope brand.
+> Rebrand scope map: [docs/REBRAND_QUARSCOPE.md](./docs/REBRAND_QUARSCOPE.md).
 
 [![CI](https://github.com/user6811992/aegisai-harness/actions/workflows/harness-check.yml/badge.svg)](https://github.com/user6811992/aegisai-harness/actions/workflows/harness-check.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -6,7 +11,7 @@
 [![GitHub release](https://img.shields.io/github/v/release/user6811992/aegisai-harness)](https://github.com/user6811992/aegisai-harness/releases)
 [![GitHub stars](https://img.shields.io/github/stars/user6811992/aegisai-harness)](https://github.com/user6811992/aegisai-harness/stargazers)
 
-A **feature-rich, local-only AI agent harness** — OpenCode-class runtime, but
+**QuarScope Harness** is a **feature-rich, local-only AI agent harness** — OpenCode-class runtime, but
 offline-first: no cloud dependencies, no telemetry. Phases 1–5 complete
 (92/96 roadmap items), 384 modules, 791 tests, CI green.
 
@@ -144,7 +149,7 @@ npm start -- --mcp-server
 # Connect to http://127.0.0.1:3001/mcp
 ```
 
-### Offline triage (Aegis RE)
+### Offline triage (QuarScope RE)
 
 Deterministic static triage for PE/ELF/Mach-O with a Markdown report and a
 hash-stamped JSON evidence bundle. Does not execute the sample or use the
@@ -155,7 +160,9 @@ node bin/aegis-re.js triage suspicious.exe
 node bin/aegis-re.js verify data/re-evidence/<name>.json --report data/re-evidence/<name>.md
 ```
 
-The harness CLI still supports `--re-triage`, but the standalone bin is the
+Installed packages expose the same commands as `quarscope-re triage ...` and
+`quarscope-re verify ...`; the `aegis-re` bin remains as a legacy alias. The
+harness CLI still supports `--re-triage`, but the standalone bin is the
 supported triage entrypoint. It does not load the DB, MCP, updater, or agent.
 The sample repository includes an evidence schema at
 `schemas/aegis.re-triage-1.schema.json`.
@@ -201,6 +208,9 @@ Get-FileHash .\AegisAi-Harness-1.0.74-Setup.exe -Algorithm SHA256
 ## Environment variables
 
 Key ones:
+
+> `QUARSCOPE_*` is the forward prefix. `AEGISAI_*` remains supported as a legacy
+> alias for this transition; if both are set, the `QUARSCOPE_*` value wins.
 
 | Var | Purpose | Default |
 |---|---|---|

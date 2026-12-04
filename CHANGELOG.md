@@ -1,6 +1,19 @@
 # Changelog
 
-All notable changes to AegisAi Harness are documented here.
+All notable changes to QuarScope Harness (formerly AegisAi Harness) are documented here.
+
+## [Unreleased] - QuarScope rebrand
+
+### Changed
+- Product names: **QuarScope Harness** (formerly AegisAi Harness) and **QuarScope RE** (formerly AegisAI RE).
+- Added the `quarscope` and `quarscope-re` CLI aliases; the existing `aegisai`, `aegisai-harness` and `aegis-re` bins remain.
+- Added `QUARSCOPE_*` environment variables. All 49 existing `AEGISAI_*` names are mapped at startup; the new prefix wins when both are set.
+- Added `src/brand.js` and `docs/REBRAND_QUARSCOPE.md` (scope map and migration phases).
+- Updated user-facing names in the README, web UI, CLI/TUI banner, Tauri window title and QuarScope RE docs.
+- The **Aegis Method Pack** remains a third-party MIT component and is not part of the QuarScope product brand.
+
+### Not in this step
+- Package/repo/Tauri identifier/domain rename, data-directory default, and the remaining `Aegis` strings in i18n, installers and historical docs. See the scope map.
 
 ## [1.0.74] - 2026-12-04
 

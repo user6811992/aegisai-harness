@@ -7,12 +7,14 @@ const { VERSION } = require('../src/version');
 
 function usage() {
   console.error([
-    'Aegis RE ' + VERSION,
+    'QuarScope RE ' + VERSION,
     '',
     'Usage:',
-    '  aegis-re triage <file> [--out <dir>] [--json] [--no-write]',
-    '  aegis-re verify <evidence.json> [--report <file>] [--input <file>] [--json]',
-    '  aegis-re --version',
+    '  quarscope-re triage <file> [--out <dir>] [--json] [--no-write]',
+    '  quarscope-re verify <evidence.json> [--report <file>] [--input <file>] [--json]',
+    '  quarscope-re --version',
+    '',
+    'Legacy alias: aegis-re',
     '',
     'Verification checks the report body hash, the declared hash, the input',
     'hashes when the sample is available, and the score breakdown.',

@@ -165,7 +165,7 @@ function OnboardingWizard({ onComplete }) {
         </div>
         <h2>${steps[step]}</h2>
         ${step === 0 ? html`
-          <p>Welcome to <strong>AegisAi Harness</strong> — a local-first, privacy-first AI agent harness.</p>
+          <p>Welcome to <strong>QuarScope Harness</strong> — a local-first, privacy-first AI agent harness.</p>
           <p>This wizard will help you set up your backend, model, and security in under a minute.</p>
         ` : null}
         ${step === 1 ? html`
@@ -1058,7 +1058,7 @@ function App() {
   }
 
   return html`
-    <div class="app" data-theme=${theme} role="application" aria-label="AegisAi Harness">
+    <div class="app" data-theme=${theme} role="application" aria-label="QuarScope Harness">
       <${ToastContainer} />
       <${CommandPalette} open=${showPalette} onClose=${() => setShowPalette(false)} commands=${commands} />
       ${showConfig ? html`<${ConfigModal} cfg=${cfg} setCfg=${setCfg} onClose=${() => setShowConfig(false)} />` : null}
@@ -1374,7 +1374,7 @@ function App() {
         } catch (e) { toast('Load failed: ' + e.message, 'error'); }
       }} />
       <header class="topbar">
-        <h1>AegisAi Harness</h1>
+        <h1>QuarScope Harness</h1>
         <span class="ctx-meter">ctx ${ctx.tokens}/${ctx.limit}${ctx.compacted ? ' · compacted' : ''}</span>
         <button onClick=${() => setShowSessions(true)} title="Sessions (Ctrl+B)">📂</button>
         <button onClick=${async () => {
@@ -1400,7 +1400,7 @@ function App() {
           ${dragOver ? html`<div class="drag-overlay">Drop files here to attach</div>` : null}
           ${messages.length === 0 ? html`
             <div class="empty-state">
-              <h2>Welcome to AegisAi Harness</h2>
+              <h2>Welcome to QuarScope Harness</h2>
               <p>Start a conversation, or press <kbd>Ctrl+K</kbd> for commands.</p>
               <div class="empty-actions">
                 <button onClick=${() => { setMessages([{ role: 'assistant', content: 'Hello! How can I help you today?' }]); }}>Start chatting</button>

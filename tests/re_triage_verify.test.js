@@ -94,6 +94,7 @@ test('standalone bin runs triage and verify without the harness', () => {
       'src/re_triage.js',
       'src/re_triage_verify.js',
       'src/version.js',
+      'src/brand.js',
       'src/core/config.js',
       'src/ioc_import.js',
       'schemas/aegis.re-triage-1.schema.json',

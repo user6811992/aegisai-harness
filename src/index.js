@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // src/index.js
+require('./brand').mapLegacyEnv();
 const { VERSION } = require('./version');
 const { resolvePublicPath, tokenMatches } = require('./http_utils');
 const { detectBackend, getType, getUrl } = require('./backends');
@@ -91,7 +92,7 @@ async function main() {
   }
   if (process.argv.includes('--help') || process.argv.includes('-h')) {
     console.log([
-      `AegisAi Harness v${VERSION}`,
+      `QuarScope Harness v${VERSION}`,
       '',
       'Usage: node src/index.js [flags] [prompt]',
       '',
@@ -199,7 +200,7 @@ async function main() {
   const autoCommitFlag = args.includes('--auto-commit');
 
   if (tuiFlag) {
-    const tui = require('./tui').launch({ title: 'AegisAi Harness TUI', status: 'ready' });
+    const tui = require('./tui').launch({ title: 'QuarScope Harness TUI', status: 'ready' });
     tui.on('command', async (cmd) => {
       if (!cmd) return;
       try {
@@ -456,7 +457,7 @@ async function main() {
             try {
               const result = await runAgent({
                 model: parsed.model || process.env.AEGISAI_MODEL || 'llama3.2:3b',
-                messages: ((history || []).some((m) => m && m.role === 'system') ? history : [{ role: 'system', content: 'You are the AegisAi Harness assistant. Answer conversationally and helpfully. Only call a tool when the user explicitly asks for an action. Never print tool calls or JSON as text.' }].concat(history || [])).concat([{ role: 'user', content: parsed.message || '' }]),
+                messages: ((history || []).some((m) => m && m.role === 'system') ? history : [{ role: 'system', content: 'You are the QuarScope Harness assistant. Answer conversationally and helpfully. Only call a tool when the user explicitly asks for an action. Never print tool calls or JSON as text.' }].concat(history || [])).concat([{ role: 'user', content: parsed.message || '' }]),
                 projectRoot: process.cwd(),
                 onEvent: (e) => {
                   if (e.type === 'token') {
@@ -498,7 +499,7 @@ async function main() {
           }
           const result = await runAgent({
             model: parsed.model || process.env.AEGISAI_MODEL || 'llama3.2:3b',
-            messages: ((history || []).some((m) => m && m.role === 'system') ? history : [{ role: 'system', content: 'You are the AegisAi Harness assistant. Answer conversationally and helpfully. Only call a tool when the user explicitly asks for an action. Never print tool calls or JSON as text.' }].concat(history || [])).concat([{ role: 'user', content: parsed.message || '' }]),
+            messages: ((history || []).some((m) => m && m.role === 'system') ? history : [{ role: 'system', content: 'You are the QuarScope Harness assistant. Answer conversationally and helpfully. Only call a tool when the user explicitly asks for an action. Never print tool calls or JSON as text.' }].concat(history || [])).concat([{ role: 'user', content: parsed.message || '' }]),
             projectRoot: process.cwd(),
             onEvent: () => {},
             // Tool execution from the browser is opt-in. Default: no writes.
@@ -1683,7 +1684,7 @@ async function main() {
   }
 
   if (args.length === 0 || replFlag) {
-    console.log('AegisAi Harness v' + VERSION + ' REPL. Type /exit to quit, /help for commands.');
+    console.log('QuarScope Harness v' + VERSION + ' REPL. Type /exit to quit, /help for commands.');
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout, prompt: 'harness> ' });
     let model = process.env.AEGISAI_MODEL || 'llama3.2:3b';
     let root = process.cwd();
@@ -1738,7 +1739,7 @@ async function main() {
           ['Batch 4', ['/probe-http <url>', '/pentest-eval', '/decide <question>', '/deck <outline|file>|<out>', '/skill-schema <path>', '/guardrail <tool>|<json args>', '/ioc <file>|persist', '/sec-logs [seed]|[n]|[out]', '/agent-cli', '/package-guard <command>', '/channels-extra', '/rename <lang>|<file>|<line>|<col>|<newName>|apply', '/map']],
           ['Misc', ['/time', '/export <format>|<title>', '/compare <prompt>|<model1>|<model2>', '/ui-record', '/ui-replay', '/plugins-ui', '/dag-ui', '/trajectory-ui', '/backup', '/help']],
         ];
-        console.log('\nAegisAi Harness — command reference\n');
+        console.log('\nQuarScope Harness — command reference\n');
         for (const [g, cmds] of groups) {
           console.log(g + ':');
           console.log('  ' + cmds.join(', '));

@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "AegisAi Harness",
+        "title": "QuarScope Harness",
         "url": "http://127.0.0.1:8080",
         "width": 1280,
         "height": 820,

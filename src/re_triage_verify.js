@@ -1,5 +1,5 @@
 // src/re_triage_verify.js
-// Offline verification for Aegis RE evidence bundles. This module deliberately
+// Offline verification for QuarScope RE evidence bundles. This module deliberately
 // depends only on Node's standard library so the verifier can run beside a
 // sample on an air-gapped machine without the harness.
 const fs = require('fs');

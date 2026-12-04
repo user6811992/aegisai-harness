@@ -1,6 +1,7 @@
 // src/core/config.js
 // Central configuration for the harness. Reads env vars with sensible defaults.
 const path = require('path');
+require('../brand').mapLegacyEnv();
 
 const DATA_DIR = process.env.AEGISAI_DATA_DIR || path.join(process.cwd(), 'data');
 const PORT = parseInt(process.env.PORT || process.env.AEGISAI_PORT || '8080', 10);

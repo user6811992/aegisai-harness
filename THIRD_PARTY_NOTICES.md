@@ -1,6 +1,11 @@
 # Third-Party Notices
 
-AegisAi Harness vendors and/or bundles the following third-party components.
+QuarScope Harness (formerly AegisAi Harness) vendors and/or bundles the following
+third-party components.
+
+> **Name note:** “Aegis” below refers to the third-party **Aegis Method Pack** and
+> its authors, not to the QuarScope product brand. The method pack remains a
+> separate MIT-licensed component with its original attribution.
 
 ## Runtime / optional npm dependencies
 - **better-sqlite3** (MIT) — https://github.com/WiseLibs/better-sqlite3
