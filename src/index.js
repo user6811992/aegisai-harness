@@ -65,6 +65,26 @@ async function main() {
     console.log(JSON.stringify(result, null, 2));
     process.exit(result.ok ? 0 : 1);
   }
+  if (process.argv.includes('--re-triage')) {
+    const idx = process.argv.indexOf('--re-triage');
+    const target = process.argv[idx + 1];
+    if (!target || target.startsWith('--')) {
+      console.error('usage: node src/index.js --re-triage <file>');
+      process.exit(2);
+    }
+    const re = require('./re_triage');
+    const result = re.triage(target);
+    if (!result.ok) {
+      console.error(result.error);
+      process.exit(1);
+    }
+    const md = re.toMarkdown(result);
+    const paths = re.writeEvidence(result, md);
+    console.log(md);
+    console.error('evidence: ' + paths.json);
+    console.error('report:   ' + paths.markdown);
+    process.exit(0);
+  }
   if (process.argv.includes('--version') || process.argv.includes('-v')) {
     console.log(VERSION);
     process.exit(0);
@@ -88,6 +108,7 @@ async function main() {
       '  --init                Initialize project for agent use (AGENTS.md, .mcp.json, .aegisai/)',
       '  --sync-models         Bridge Ollama model store into LM Studio (add --dry-run)',
       '  --autotune            Apply hardware-aware backend/context settings (add --dry-run)',
+      '  --re-triage <file>    Offline static triage + evidence bundle (PE/ELF/Mach-O)',
       '  --help                Show this help',
       '',
       'Docs: https://github.com/user6811992/aegisai-harness',

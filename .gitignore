@@ -15,3 +15,6 @@ testrun*.txt
 # Tauri build artifacts
 packaging/tauri/target/
 packaging/tauri/gen/
+# Aegis RE demo artifacts (generate with scripts/make-re-demo.js)
+aegis-re/demo/
+aegis-re/demo-data/

@@ -144,6 +144,19 @@ npm start -- --mcp-server
 # Connect to http://127.0.0.1:3001/mcp
 ```
 
+### Offline triage (Aegis RE)
+
+Deterministic static triage for PE/ELF/Mach-O with a Markdown report and a
+hash-stamped JSON evidence bundle. Does not execute the sample or use the
+network.
+
+```bash
+node src/index.js --re-triage suspicious.exe
+```
+
+See [aegis-re/README.md](./aegis-re/README.md) for the demo fixture, sample
+report, and pilot offer.
+
 ### Headless / CI
 
 ```bash
