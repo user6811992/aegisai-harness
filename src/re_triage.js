@@ -19,6 +19,20 @@ const MAX_STRINGS = 20000;
 const MAX_STRING_LEN = 300;
 const MAX_PE_SECTIONS = 512;
 const MAX_SECTION_ENTROPY_BYTES = 64 * 1024 * 1024;
+const BENIGN_URL_PREFIXES = [
+  'http://www.microsoft.com/pkiops/',
+  'https://www.microsoft.com/pkiops/',
+  'http://www.microsoft.com/pki/',
+  'https://www.microsoft.com/pki/',
+  'http://www.microsoft.com/windows',
+  'https://www.microsoft.com/windows',
+  'http://crl.microsoft.com/',
+  'https://crl.microsoft.com/',
+  'http://schemas.microsoft.com/',
+  'https://schemas.microsoft.com/',
+  'http://go.microsoft.com/',
+  'https://go.microsoft.com/',
+];
 
 const KEYWORDS = {
   persistence: ['schtasks', 'currentversion\\run', 'currentversion\\runonce', 'startup\\', '\\startup', 'startup folder', 'reg add', 'sc create', 'new-service'],
@@ -194,6 +208,27 @@ function parsePE(buf) {
       imports.total = imports.dlls.reduce((a, d) => a + d.functions.length, 0);
     }
 
+    const exports = [];
+    const exportDir = dir(0);
+    if (exportDir.rva && exportDir.size) {
+      const expOff = rvaToOffset(exportDir.rva, sections, sizeOfHeaders);
+      if (expOff != null && expOff + 40 <= buf.length) {
+        const numberOfNames = buf.readUInt32LE(expOff + 24);
+        const namesOff = rvaToOffset(buf.readUInt32LE(expOff + 32), sections, sizeOfHeaders);
+        if (namesOff != null) {
+          const nameLimit = Math.min(numberOfNames, 4096);
+          for (let i = 0; i < nameLimit; i++) {
+            const entry = namesOff + i * 4;
+            if (entry + 4 > buf.length) break;
+            const nameOff = rvaToOffset(buf.readUInt32LE(entry), sections, sizeOfHeaders);
+            if (nameOff == null) continue;
+            const name = readCString(buf, nameOff, 128);
+            if (name) exports.push(name);
+          }
+        }
+      }
+    }
+
     const timestampDate = timestamp ? new Date(timestamp * 1000) : null;
     const timestampIso = timestampDate && !isNaN(timestampDate) && timestampDate.getFullYear() >= 1990 && timestampDate.getFullYear() <= 2100
       ? timestampDate.toISOString() : null;
@@ -215,6 +250,7 @@ function parsePE(buf) {
       sizeOfHeaders,
       sections,
       imports,
+      exports,
       dotnet: dir(14).rva > 0,
       signed: security.rva > 0 && security.size > 0,
       signatureSize: security.size,
@@ -355,9 +391,14 @@ function extractStrings(buf) {
 function analyzeStrings(strings, opts) {
   opts = opts || {};
   const sampleStem = opts.sampleName ? path.parse(opts.sampleName).name.toLowerCase() : '';
-  const all = strings.ascii.concat(strings.utf16);
+  const exclude = opts.exclude instanceof Set ? opts.exclude : new Set();
+  const all = strings.ascii.concat(strings.utf16).filter((s) => {
+    const low = s.toLowerCase();
+    return !exclude.has(low) && !low.startsWith('api-ms-win-');
+  });
   const joined = all.join('\n');
   const iocs = ioc.extract(joined.slice(0, 2 * 1024 * 1024));
+  iocs.url = iocs.url.filter((u) => !BENIGN_URL_PREFIXES.some((prefix) => u.toLowerCase().startsWith(prefix)));
   // Version strings and ASN.1 OIDs look like IPv4; keep addresses only when a
   // URL or network-context string mentions them.
   const netWords = ['http://', 'https://', 'ftp://', 'connect', 'socket', 'host', 'server', 'address', 'gate', 'remote'];
@@ -423,10 +464,14 @@ function buildFindings(r) {
       const highEntropy = pe.sections.filter((s) => s.rawSize >= 4096 && s.entropy >= 7.2);
       if (highEntropy.length) add('PE-ENTROPY', 'medium', 'High-entropy section(s)', highEntropy.map((s) => s.name + '=' + s.entropy).join(', '), 'High entropy suggests compressed or encrypted content; confirm with unpacking or dynamic analysis.');
       const names = pe.imports.dlls.flatMap((d) => d.functions.map((f) => d.name + '!' + f));
-      const hits = names.filter((n) => SUSPICIOUS_IMPORTS.some((s) => n.toLowerCase().includes(s.toLowerCase())));
+      const exportSet = new Set((pe.exports || []).map((name) => name.toLowerCase()));
+      const hits = names
+        .filter((n) => SUSPICIOUS_IMPORTS.some((s) => n.toLowerCase().includes(s.toLowerCase())))
+        .filter((n) => !exportSet.has(String(n.split('!').pop() || '').toLowerCase()));
       if (hits.length) add('PE-IMPORTS', 'medium', 'Security-relevant imports', hits.slice(0, 12).join(', ') + (hits.length > 12 ? ' …' : ''), 'These APIs can allocate/execute memory, inject into processes, persist, or download content. Legitimate software uses them too.');
       if (!pe.imports.total) add('PE-NO-IMPORTS', 'low', 'No import table', 'The import directory is empty or unreadable.', 'Packers and shellcode loaders often resolve APIs dynamically instead of importing them.');
       if (!pe.signed) add('PE-UNSIGNED', 'info', 'No embedded Authenticode signature', 'Security directory is absent or empty.', 'Windows catalog signatures are not checked here; absence of an embedded signature is context, not proof of malice.');
+      if (pe.signed) add('PE-SIGNED', 'info', 'Embedded Authenticode signature present', 'Signature presence is not verification.', 'Signed binaries can still be malicious; treat this as context, not trust.');
       if (pe.timestamp.raw === 0 || !pe.timestamp.iso) add('PE-TIMESTAMP', 'low', 'Missing or implausible PE timestamp', 'raw=' + pe.timestamp.raw, 'A zero or impossible timestamp can indicate a manipulated or generated PE.');
       if (pe.dotnet) add('PE-DOTNET', 'info', 'Managed .NET assembly', 'COM descriptor directory is present.', 'Managed binaries need a .NET-aware decompiler such as dnSpy or ILSpy.');
     }
@@ -486,7 +531,14 @@ function triage(filePath) {
   if (fmt.format === 'Mach-O') macho = parseMachO(buf);
 
   const strings = extractStrings(buf);
-  const indicators = analyzeStrings(strings, { sampleName: path.basename(abs) });
+  const peNames = new Set();
+  if (pe && pe.ok) {
+    for (const name of (pe.exports || [])) peNames.add(name.toLowerCase());
+    for (const dll of (pe.imports.dlls || [])) {
+      for (const name of (dll.functions || [])) peNames.add(String(name).toLowerCase());
+    }
+  }
+  const indicators = analyzeStrings(strings, { sampleName: path.basename(abs), exclude: peNames });
   const technical = { pe, elf, macho, sections: pe && pe.ok ? pe.sections : (elf && elf.ok ? elf.sections : (macho && macho.ok ? macho.sections : [])) };
   const result = {
     ok: true,
@@ -524,6 +576,7 @@ function triage(filePath) {
     'No execution, unpacking, emulation, or dynamic behavior analysis.',
     'Embedded Authenticode signatures are detected but not cryptographically verified; catalog signatures are not checked.',
     'Imports and strings are capability signals; legitimate software can match the same patterns.',
+    'A PE file\'s own exports and imports, API-set names, and common Microsoft schema/CRL URLs are excluded from string scoring; signature presence is context, not verification.',
     'Parser caps: files over 256 MB are rejected; PE sections are capped at 512; section entropy is capped at 64 MB; strings are scanned from the first 64 MB.',
     'No wall-clock timeout is imposed; use an isolated VM for hostile samples.',
   ];

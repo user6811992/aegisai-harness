@@ -74,6 +74,13 @@ test('MCP dispatch returns the report and can skip writing evidence', () => {
   assert.equal(r.evidence, undefined);
 });
 
+test('clean Windows system binaries stay below the suspicious threshold', { skip: process.platform !== 'win32' }, () => {
+  const sample = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'kernel32.dll');
+  if (!fs.existsSync(sample)) return;
+  const r = re.triage(sample);
+  assert.ok(r.score < 30, 'kernel32 scored ' + r.score + ': ' + r.findings.map((f) => f.id).join(','));
+});
+
 test('score caps at 100 and RWX PE findings are high severity', () => {
   const findings = re.buildFindings({
     format: 'PE',
