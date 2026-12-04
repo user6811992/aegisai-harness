@@ -17,6 +17,8 @@ const MAX_FILE_BYTES = 256 * 1024 * 1024;
 const MAX_STRING_SCAN = 64 * 1024 * 1024;
 const MAX_STRINGS = 20000;
 const MAX_STRING_LEN = 300;
+const MAX_PE_SECTIONS = 512;
+const MAX_SECTION_ENTROPY_BYTES = 64 * 1024 * 1024;
 
 const KEYWORDS = {
   persistence: ['schtasks', 'currentversion\\run', 'currentversion\\runonce', 'startup\\', '\\startup', 'startup folder', 'reg add', 'sc create', 'new-service'],
@@ -130,7 +132,9 @@ function parsePE(buf) {
 
     const sections = [];
     const secOff = optOff + sizeOfOptionalHeader;
-    for (let i = 0; i < numberOfSections; i++) {
+    const sectionLimit = Math.min(numberOfSections, MAX_PE_SECTIONS);
+    let entropyBudget = MAX_SECTION_ENTROPY_BYTES;
+    for (let i = 0; i < sectionLimit; i++) {
       const o = secOff + i * 40;
       if (o + 40 > buf.length) break;
       const name = readCString(buf, o, 8).replace(/\.+$/, '') || '<unnamed>';
@@ -140,9 +144,12 @@ function parsePE(buf) {
       const rawPointer = buf.readUInt32LE(o + 20);
       const rawEnd = Math.min(buf.length, rawPointer + rawSize);
       const raw = rawSize && rawPointer < buf.length ? buf.subarray(rawPointer, Math.min(rawEnd, rawPointer + 1024 * 1024)) : Buffer.alloc(0);
+      const entropyBytes = Math.min(raw.length, entropyBudget);
+      const sectionEntropy = entropyBytes ? entropy(raw.subarray(0, entropyBytes)) : 0;
+      entropyBudget -= entropyBytes;
       sections.push({
         name, virtualAddress, virtualSize, rawSize, rawPointer,
-        entropy: raw.length ? entropy(raw) : 0,
+        entropy: sectionEntropy,
         characteristics: buf.readUInt32LE(o + 36),
         flags: sectionFlags(buf.readUInt32LE(o + 36)),
       });
@@ -198,6 +205,7 @@ function parsePE(buf) {
       arch: machineName(machine),
       machine,
       numberOfSections,
+      sectionsCapped: numberOfSections > sectionLimit,
       timestamp: { raw: timestamp, iso: timestampIso },
       characteristics,
       subsystem: subsystemName(subsystem),
@@ -516,7 +524,8 @@ function triage(filePath) {
     'No execution, unpacking, emulation, or dynamic behavior analysis.',
     'Embedded Authenticode signatures are detected but not cryptographically verified; catalog signatures are not checked.',
     'Imports and strings are capability signals; legitimate software can match the same patterns.',
-    'Files over 256 MB are rejected; strings are scanned from the first 64 MB.',
+    'Parser caps: files over 256 MB are rejected; PE sections are capped at 512; section entropy is capped at 64 MB; strings are scanned from the first 64 MB.',
+    'No wall-clock timeout is imposed; use an isolated VM for hostile samples.',
   ];
   if (strings.capped) result.limitations.push('Sample is larger than 64 MB; only the first 64 MB was scanned for strings.');
   return result;

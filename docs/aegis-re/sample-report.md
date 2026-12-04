@@ -1,6 +1,6 @@
 # Static triage — suspicious-demo.exe
 
-_Generated offline by Aegis RE v1.0.73 at 2026-12-04T15:11:51.176Z._
+_Generated offline by Aegis RE v1.0.73 at 2026-12-04T15:16:13.836Z._
 
 ## Verdict
 
@@ -129,12 +129,13 @@ _Generated offline by Aegis RE v1.0.73 at 2026-12-04T15:11:51.176Z._
 - No execution, unpacking, emulation, or dynamic behavior analysis.
 - Embedded Authenticode signatures are detected but not cryptographically verified; catalog signatures are not checked.
 - Imports and strings are capability signals; legitimate software can match the same patterns.
-- Files over 256 MB are rejected; strings are scanned from the first 64 MB.
+- Parser caps: files over 256 MB are rejected; PE sections are capped at 512; section entropy is capped at 64 MB; strings are scanned from the first 64 MB.
+- No wall-clock timeout is imposed; use an isolated VM for hostile samples.
 
 ## Evidence integrity
 
-- Report body SHA-256: `573d618a9f29422151dd9455937c24314904ca1de7573d755bdfb03b3b2f5da1`
+- Report body SHA-256: `526cf032df2b3025ae4cf836c58223769e20426d266ed5d72b95116f0dd778cf`
 - Verify: `aegis-re verify <evidence.json> --report <report.md>`
 - Engine: Aegis RE 1.0.73, rules v1
 - Schema: `aegis.re-triage/1`
-- Generated: 2026-12-04T15:11:51.176Z
+- Generated: 2026-12-04T15:16:13.836Z
