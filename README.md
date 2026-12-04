@@ -154,7 +154,7 @@ network.
 node src/index.js --re-triage suspicious.exe
 ```
 
-Sample report and 3-minute demo: https://user6811992.github.io/
+Sample report and 3-minute demo: https://getaegisre.com/
 
 See [aegis-re/README.md](./aegis-re/README.md) for the demo fixture and pilot
 offer.

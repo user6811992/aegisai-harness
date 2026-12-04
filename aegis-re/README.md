@@ -4,7 +4,7 @@ Offline static triage for analysts who cannot upload the sample.
 
 This folder is the product surface: a one-page offer, a sample report, and a
 3-minute demo on
-[the landing page](https://user6811992.github.io/). The
+[the landing page](https://getaegisre.com/). The
 working command lives in the harness:
 
 ```bash
@@ -79,7 +79,7 @@ CTA on the page opens a private email draft. Card payment or invoice.
 ## Files
 
 - `../docs/aegis-re/index.html` — redirect to the canonical page at
-  https://user6811992.github.io/ (source:
+  https://getaegisre.com/ (source:
   https://github.com/user6811992/user6811992.github.io).
 - `../docs/aegis-re/sample-report.md` — generated report for the synthetic fixture.
 - `../docs/aegis-re/sample-evidence.json` — matching evidence bundle.
