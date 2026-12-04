@@ -59,7 +59,9 @@ fixture. They are clearly labeled as synthetic.
 - Report + evidence template for the case file.
 - 60-minute handover and one follow-up session.
 - Bring 3–5 representative samples; nothing is uploaded.
-- Pilot fee is credited toward the first annual license if the team continues.
+- Pilot fee is credited toward the first annual support and updates plan if
+  the team continues. The engine is MIT-licensed; the plan covers support and
+  packaged updates, not access to the code.
 
 Delivery is remote: screen share or remote desktop, with the installer script
 doing the local setup. No on-site visit is required.
