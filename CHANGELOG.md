@@ -2,6 +2,25 @@
 
 All notable changes to AegisAi Harness are documented here.
 
+## [1.0.74] - 2026-12-04
+
+### Added
+- **Evidence verifier and schema** (`bin/aegis-re.js`, `src/re_triage_verify.js`, `schemas/aegis.re-triage-1.schema.json`): `aegis-re verify <evidence.json>` recomputes the report body hash, checks the declared hash, checks input MD5/SHA-1/SHA-256 when the sample is present, and recomputes the score from `scoreBreakdown`. CRLF/BOM reports are normalized; tampering fails.
+- **Standalone triage entrypoint** (`bin/aegis-re.js`): `triage` and `verify` without loading the DB, MCP, updater, or agent. The pilot installer uses it when the source includes it and falls back safely for older source.
+- **Score breakdown** (`scoreBreakdown`, `scoreRaw`) in the JSON evidence and the Markdown report, with per-rule weights.
+- **Parser hardening**: malformed/truncated PE/ELF/Mach-O tests, huge-count cases, PE section cap 512, section entropy cap 64 MB, and documented no-wall-clock-timeout/VM guidance.
+- **Score calibration**: a PE file's own exports/imports, API-set names, and common Microsoft schema/CRL URLs are excluded from string scoring; kernel32.dll drops from 28 to 10. The page publishes the clean baseline: where 0, notepad 0, node 10, cmd 8, kernel32 10, synthetic fixture 61.
+- **Trust surface**: terms, privacy, security/disclosure, refunds, air-gap runbook, pilot order form, and `/.well-known/security.txt`.
+- **Annual support and updates**: $5,000/year for up to 10 analysts; $2,500 pilot credit; first year $2,500; additional seats $400/year.
+
+### Changed
+- The pilot installer pins v1.0.74 and prefers `bin/aegis-re.js` for triage.
+- The sample report/evidence were regenerated with the score breakdown and verifier hash.
+
+### Verification
+- 22 targeted triage/verifier/parser tests pass; the full local suite is 790/791, with the existing Aegis submodule test skipped/unavailable in this worktree. Release CI runs with submodules.
+- The live sample report and evidence verify end-to-end, including input hashes and score.
+
 ## [1.0.73] - 2026-12-03
 
 ### Added

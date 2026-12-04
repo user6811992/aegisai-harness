@@ -1,6 +1,6 @@
 # Static triage — suspicious-demo.exe
 
-_Generated offline by Aegis RE v1.0.73 at 2026-12-04T15:25:04.110Z._
+_Generated offline by Aegis RE v1.0.74 at 2026-12-04T15:33:47.681Z._
 
 ## Verdict
 
@@ -135,8 +135,8 @@ _Generated offline by Aegis RE v1.0.73 at 2026-12-04T15:25:04.110Z._
 
 ## Evidence integrity
 
-- Report body SHA-256: `75d4e04c6f2bf06c5775b320709c4c8b6a925f89750ed44ff4c2648aede73524`
+- Report body SHA-256: `96a3a0b3014e8c9accee24fe189b4dc7effb515a20d87f8c9bc53786d912d250`
 - Verify: `aegis-re verify <evidence.json> --report <report.md>`
-- Engine: Aegis RE 1.0.73, rules v1
+- Engine: Aegis RE 1.0.74, rules v1
 - Schema: `aegis.re-triage/1`
-- Generated: 2026-12-04T15:25:04.110Z
+- Generated: 2026-12-04T15:33:47.681Z

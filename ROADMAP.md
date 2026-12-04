@@ -3,13 +3,15 @@
 Tracked milestones. Checkboxes are the source of truth; update as work lands.
 
 ## Status & next
-- **Shipped:** v0.1–v1.0.72. See git history / CHANGELOG.md for per-version detail. The harness now has a polished, user-friendly GUI with streaming chat, model discovery, file browser, session search, conversation export, multi-model comparison, TUI, LSP, browser automation, reverse engineering, observability, and a full security/audit suite.
-- **Current version:** v1.0.73
+- **Shipped:** v0.1–v1.0.74. See git history / CHANGELOG.md for per-version detail. The harness now has a polished, user-friendly GUI with streaming chat, model discovery, file browser, session search, conversation export, multi-model comparison, TUI, LSP, browser automation, reverse engineering, observability, and a full security/audit suite.
+- **Current version:** v1.0.74
 - **Next priorities (agreed 2026-11-28 — address after pending cross-hardware validation):** these features must stay backend- and vendor-neutral; the tests below are examples, not target platforms.
   1. **Backend lifecycle control in the UI** — highest value. Stop / start / restart `llama-server` from one button, applying the active profile's `model`, `context`, `threads`, `gpuLayers` and `device`, plus a live health indicator. Reuses `backend_setup` + `hardware_profile`; removes the manual shell steps used to switch power/model settings.
   2. **Phase 6 items 1 and 3** — model interoperability spec export and community hardware-profile exchange are now feasible plumbing (model registry/store + hardware profiles already exist), not new research.
   3. **Web UI hardware status card** — small polish exposing `hardware_probe` (Vulkan/CUDA/Metal) through one API route and a panel.
 - **Validation pending:** cross-hardware checks including a second machine with an **Intel Arc A770 16 GB** — verify that backend setup, profile generation and prebuilt binaries work on a different vendor/architecture before the next implementation batch. Any result must be generalized, not hard-coded.
+- **New in v1.0.74:** Evidence verifier (`aegis-re verify`), JSON evidence schema, scoreBreakdown, standalone `bin/aegis-re`, malformed-parser tests/caps, score calibration, and trust/order-form pages.
+- **New in v1.0.73:** Aegis RE offline static triage, pilot installer, landing page, and 3-minute demo.
 - **New in v1.0.72:** Quarantine/allowlist model policy: failed canary blocks launch even when trusted or override set; explicit SHA-256 allowlist; vendor-neutral profiles cannot rewrite the trust ledger.
 - **New in v1.0.71: Canary batch runner over model directories with harness-owned backend per file, loopback-only URL, concurrency guard, and API field whitelist; custom-port launch fix.
 - **New in v1.0.70: Local model trust ledger + deterministic 4-case canary (heuristic passed-case probe, not a safety proof) with UI hooks; canary scores stored in the ledger, canary null until a run exists, trust explicit.
@@ -142,7 +144,7 @@ All items below are implemented; native toolchain integrations remain optional e
 
 All other backlog items from prior milestones have corresponding src/*.js modules and tests and are considered implemented.
 
-- **Current version:** v1.0.73
+- **Current version:** v1.0.74
 
 ---
 

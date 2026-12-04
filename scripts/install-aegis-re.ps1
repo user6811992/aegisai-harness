@@ -13,7 +13,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$Version = '1.0.73'
+$Version = '1.0.74'
 $Repo = 'user6811992/aegisai-harness'
 $MinNode = [version]'22.13.0'
 

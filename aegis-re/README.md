@@ -34,7 +34,7 @@ On an air-gapped machine, pass the release zip and its SHA-256:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\install-aegis-re.ps1 `
-  -ZipPath .\aegisai-harness-1.0.73.zip -Sha256 <sha256>
+  -ZipPath .\aegisai-harness-1.0.74.zip -Sha256 <sha256>
 ```
 
 ## Demo

@@ -1,9 +1,9 @@
 {
   "schema": "aegis.re-triage/1",
-  "generatedAt": "2026-12-04T15:25:04.110Z",
+  "generatedAt": "2026-12-04T15:33:47.681Z",
   "engine": {
     "name": "Aegis RE",
-    "harnessVersion": "1.0.73",
+    "harnessVersion": "1.0.74",
     "rulesVersion": 1
   },
   "input": {
@@ -202,8 +202,8 @@
     "dlls": [],
     "total": 0
   },
-  "reportSha256": "75d4e04c6f2bf06c5775b320709c4c8b6a925f89750ed44ff4c2648aede73524",
-  "markdownPath": "C:\\Users\\poonjab\\AppData\\Local\\Temp\\opencode\\aegis-deploy\\docs\\aegis-re\\re-evidence\\suspicious-demo.exe-788ee48a42f0-20261204-152504.md",
+  "reportSha256": "96a3a0b3014e8c9accee24fe189b4dc7effb515a20d87f8c9bc53786d912d250",
+  "markdownPath": "C:\\Users\\poonjab\\AppData\\Local\\Temp\\opencode\\aegis-deploy\\docs\\aegis-re\\re-evidence\\suspicious-demo.exe-788ee48a42f0-20261204-153347.md",
   "limitations": [
     "Static heuristic triage only; this is not a malware verdict.",
     "No execution, unpacking, emulation, or dynamic behavior analysis.",
