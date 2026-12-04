@@ -64,7 +64,7 @@ fixture. They are clearly labeled as synthetic.
 Delivery is remote: screen share or remote desktop, with the installer script
 doing the local setup. No on-site visit is required.
 
-CTA on the page opens a GitHub issue with a pilot template.
+CTA on the page opens a private email draft. Card payment or invoice.
 
 ## What this is not
 
