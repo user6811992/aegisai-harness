@@ -4,9 +4,23 @@ import { useState, useEffect, useRef, useCallback } from '/vendor/hooks.mjs';
 import htm from '/vendor/htm.mjs';
 const html = htm.bind(h);
 
-// Auth token support: stored in sessionStorage, sent as Bearer on every API call.
-function authToken() { try { return sessionStorage.getItem('aegisai_token') || localStorage.getItem('aegisai_token') || ''; } catch (e) { return ''; } }
-function setAuthToken(t) { try { if (t) { sessionStorage.setItem('aegisai_token', t); localStorage.setItem('aegisai_token', t); } else { sessionStorage.removeItem('aegisai_token'); localStorage.removeItem('aegisai_token'); } } catch (e) {} }
+// Auth token support: sessionStorage only; legacy localStorage tokens are
+// migrated into this tab and removed. Sent as Bearer on every API call.
+function authToken() {
+  try {
+    const legacy = localStorage.getItem('aegisai_token');
+    if (legacy && !sessionStorage.getItem('aegisai_token')) sessionStorage.setItem('aegisai_token', legacy);
+    if (legacy) localStorage.removeItem('aegisai_token');
+    return sessionStorage.getItem('aegisai_token') || '';
+  } catch (e) { return ''; }
+}
+function setAuthToken(t) {
+  try {
+    if (t) sessionStorage.setItem('aegisai_token', t);
+    else sessionStorage.removeItem('aegisai_token');
+    localStorage.removeItem('aegisai_token');
+  } catch (e) {}
+}
 function authHeaders(extra) {
   const h = Object.assign({}, extra || {});
   const t = authToken();

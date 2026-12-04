@@ -6,7 +6,10 @@
     try {
       const q = new URL(location.href).searchParams.get('token');
       if (q) { try { sessionStorage.setItem('aegisai_token', q); } catch (e) {} return q; }
-      return sessionStorage.getItem('aegisai_token') || localStorage.getItem('aegisai_token') || '';
+      const legacy = localStorage.getItem('aegisai_token');
+      if (legacy && !sessionStorage.getItem('aegisai_token')) sessionStorage.setItem('aegisai_token', legacy);
+      if (legacy) localStorage.removeItem('aegisai_token');
+      return sessionStorage.getItem('aegisai_token') || '';
     } catch (e) { return ''; }
   }
   const token = readToken();

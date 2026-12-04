@@ -86,16 +86,18 @@ test('v082: large files are rejected with 413', async () => {
   } finally { try { child.kill(); } catch (e) {} }
 });
 
-test('v082: authtoken writes to localStorage so new tabs can read it', () => {
+test('v082: authtoken writes to sessionStorage only and clears legacy localStorage', () => {
   const app = read('public/app.js');
-  assert.match(app, /localStorage\.setItem\('aegisai_token', t\)/);
   assert.match(app, /sessionStorage\.setItem\('aegisai_token', t\)/);
+  assert.doesNotMatch(app, /localStorage\.setItem\('aegisai_token'/);
+  assert.match(app, /localStorage\.removeItem\('aegisai_token'\)/);
 });
 
-test('v082: authtoken.js reads from both storage areas', () => {
+test('v082: authtoken.js migrates legacy localStorage into sessionStorage', () => {
   const shim = read('public/authtoken.js');
   assert.match(shim, /sessionStorage\.getItem\('aegisai_token'\)/);
   assert.match(shim, /localStorage\.getItem\('aegisai_token'\)/);
+  assert.match(shim, /localStorage\.removeItem\('aegisai_token'\)/);
 });
 
 test('v082: secondary pages still load the shim', () => {
