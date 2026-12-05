@@ -9,6 +9,9 @@ name = "aegisai_harness"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [dependencies]
+# Dependabot alert 1: glib 0.18.5 comes from gtk 0.18 on Linux. The Tauri shell
+# ships Windows x64 only; the GTK/glib path is not compiled. Tauri 2.x pins
+# gtk 0.18, so glib 0.20 is not selectable. Revisit when Tauri moves to gtk 0.20+.
 tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-shell = "2"
 serde_json = "1"
