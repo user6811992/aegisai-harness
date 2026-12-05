@@ -36,9 +36,35 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install-quarscope-re.ps1 `
   -ZipPath .\quarscope-re-2.0.0.zip -Sha256 <sha256>
 ```
 
+## Install (Linux / macOS)
+
+The CLI installer is POSIX shell and requires Node.js 22.13+.
+
+```bash
+./scripts/install-quarscope-re.sh
+```
+
+It installs to `${XDG_DATA_HOME:-$HOME/.local/share}/quarscope-re`, creates
+`quarscope-triage` and the legacy `aegis-triage` wrapper, and runs a self-test.
+No root and no PATH changes are made.
+
+On an air-gapped machine, pass the release archive and its SHA-256:
+
+```bash
+./scripts/install-quarscope-re.sh --archive ./quarscope-re-2.0.0.tar.gz --sha256 <sha256>
+```
+
 Legacy names still work: `scripts/install-aegis-re.ps1` forwards to the new
-installer, and the installed `aegis-triage.cmd` is an alias for
-`quarscope-triage.cmd`.
+Windows installer, and the installed `aegis-triage.cmd` / `aegis-triage` are
+aliases for `quarscope-triage.cmd` / `quarscope-triage`.
+
+## Platform support
+
+- Triage engine, verifier, and reports: Linux, macOS, and Windows (Node.js 22.13+).
+- Windows desktop shell: Tauri, Windows x64.
+- Linux/macOS: the CLI is the primary interface. The local web UI
+  (`node src/index.js --web`, http://127.0.0.1:8080) is available for
+  agent-assisted workflows.
 
 ## Demo
 
@@ -96,6 +122,8 @@ CTA on the page books a 15-minute demo. Card payment or invoice by email.
 - `../tests/re_triage.test.js` — unit + integration tests.
 - `../tests/re_triage_verify.test.js` — verifier, schema, and standalone-bin tests.
 - `../scripts/make-re-demo.js` — fixture generator and self-check.
-- `../scripts/install-quarscope-re.ps1` — pinned, self-testing pilot installer.
+- `../scripts/install-quarscope-re.ps1` — pinned, self-testing Windows installer.
   It uses the standalone bin when the source includes it, otherwise falls back
   to the harness CLI.
+- `../scripts/install-quarscope-re.sh` — pinned, self-testing Linux/macOS CLI
+  installer. Supports `--archive` and `--sha256` for air-gapped machines.

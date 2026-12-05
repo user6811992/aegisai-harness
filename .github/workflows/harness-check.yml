@@ -16,6 +16,13 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - run: npm test
       - run: node scripts/check-version-consistency.js
+      - run: sh -n scripts/install-quarscope-re.sh
+      - name: POSIX installer smoke test
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          git archive --format=tar.gz --prefix=quarscope-re-$VERSION/ -o /tmp/quarscope-re-$VERSION.tar.gz HEAD
+          sh scripts/install-quarscope-re.sh --archive /tmp/quarscope-re-$VERSION.tar.gz --prefix /tmp/quarscope-re
+          /tmp/quarscope-re/quarscope-triage /bin/ls > /dev/null
       - run: node -e "const r=require('./src/harness_lint').lint(); console.log(JSON.stringify(r)); if(!r.ok) process.exit(1)"
       - run: node -e "const r=require('./src/adversarial').run(); console.log(JSON.stringify(r)); if(!r.pass) process.exit(1)"
       - name: Lean 4 release gate (opt-in)

@@ -41,6 +41,7 @@ function check() {
     });
   }
   expect('scripts/install-quarscope-re.ps1', new RegExp("\\$Version = '" + SV + "'"), 'installer version');
+  expect('scripts/install-quarscope-re.sh', new RegExp('VERSION="' + SV + '"'), 'installer version');
   expect('packaging/tauri/tauri.conf.json', new RegExp('"version": "' + SV + '"'), 'tauri version');
   expect('packaging/tauri/Cargo.toml', new RegExp('version = "' + SV + '"'), 'tauri cargo version');
 

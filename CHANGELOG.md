@@ -4,6 +4,9 @@ All notable changes to the project are documented here.
 
 ## [2.0.0] - 2026-12-04
 
+### Added
+- Linux/macOS CLI installer (`scripts/install-quarscope-re.sh`) with `--archive`/`--sha256` support and a post-install self-test. The CLI, verifier, and reports are cross-platform; the Tauri desktop shell remains Windows x64.
+
 ### Changed
 - **QuarScope RE** — the offline static-triage product is renamed from Aegis RE.
 - Canonical CLI is `quarscope-re`; `aegis-re` remains a silent alias.

@@ -163,6 +163,10 @@ The sample repository includes an evidence schema at
 
 `aegis-re` remains a legacy alias for `quarscope-re`.
 
+Linux/macOS installer: `./scripts/install-quarscope-re.sh`. The CLI, verifier,
+and reports run on Linux, macOS, and Windows; the Tauri desktop shell is
+Windows x64.
+
 Sample report and 3-minute demo: [`docs/quarscope-re/`](./docs/quarscope-re/)
 (landing page pending at `quarscope.com`).
 
