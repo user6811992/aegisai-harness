@@ -12,7 +12,7 @@ offline-first: no cloud dependencies, no telemetry. Phases 1–5 complete
 
 > Status: v2.0.0 (see [ROADMAP.md](./ROADMAP.md)).
 > **Successor to [aegisai-next](https://github.com/user6811992/aegisai-next)** — that project is deprecated; all features have been ported here.
-> **Live docs:** https://getaegisre.com/aegisai-harness/
+> **Docs:** [docs/wiki.html](./docs/wiki.html).
 
 ## What a harness is here
 
