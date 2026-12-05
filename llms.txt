@@ -1,6 +1,7 @@
-# AegisAi Harness — agent-readable catalog
+# QuarScope RE — agent-readable catalog
 
-A feature-rich, local-only AI agent harness. CLI-first, offline-first. v2.0.0.
+QuarScope RE is an offline static-triage product built on a feature-rich,
+local-only AI agent harness. CLI-first, offline-first. v2.0.0.
 
 ## Capabilities
 - Multi-backend LLM adapter (Ollama + OpenAI-compatible + 18 providers)

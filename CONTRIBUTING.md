@@ -1,10 +1,10 @@
-# Contributing to AegisAi Harness
+# Contributing to QuarScope RE
 
 ## Getting started
 
 ```bash
-git clone https://github.com/user6811992/aegisai-harness.git
-cd aegisai-harness
+git clone https://github.com/user6811992/quarscope-re.git
+cd quarscope-re
 npm install
 npm test          # 744 tests, all must pass
 npm start         # run the harness

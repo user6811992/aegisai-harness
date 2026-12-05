@@ -1,7 +1,7 @@
 {
   "name": "aegisai-harness",
   "version": "2.0.0",
-  "description": "AegisAi Harness — feature-rich, local-only AI agent harness",
+  "description": "QuarScope RE — offline static triage and local agent harness",
   "type": "commonjs",
   "main": "src/index.js",
   "bin": {
@@ -61,14 +61,14 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/user6811992/aegisai-harness.git"
+    "url": "https://github.com/user6811992/quarscope-re.git"
   },
-  "homepage": "https://github.com/user6811992/aegisai-harness",
+  "homepage": "https://github.com/user6811992/quarscope-re",
   "bugs": {
-    "url": "https://github.com/user6811992/aegisai-harness/issues"
+    "url": "https://github.com/user6811992/quarscope-re/issues"
   },
   "author": {
-    "name": "AegisAi",
+    "name": "QuarScope",
     "url": "https://github.com/user6811992"
   }
 }

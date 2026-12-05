@@ -1,17 +1,17 @@
-# AegisAi Harness
+# QuarScope RE
 
-[![CI](https://github.com/user6811992/aegisai-harness/actions/workflows/harness-check.yml/badge.svg)](https://github.com/user6811992/aegisai-harness/actions/workflows/harness-check.yml)
+[![CI](https://github.com/user6811992/quarscope-re/actions/workflows/harness-check.yml/badge.svg)](https://github.com/user6811992/quarscope-re/actions/workflows/harness-check.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-373033?logo=node.js&logoColor=white)](https://nodejs.org)
-[![GitHub release](https://img.shields.io/github/v/release/user6811992/aegisai-harness)](https://github.com/user6811992/aegisai-harness/releases)
-[![GitHub stars](https://img.shields.io/github/stars/user6811992/aegisai-harness)](https://github.com/user6811992/aegisai-harness/stargazers)
+[![GitHub release](https://img.shields.io/github/v/release/user6811992/quarscope-re)](https://github.com/user6811992/quarscope-re/releases)
+[![GitHub stars](https://img.shields.io/github/stars/user6811992/quarscope-re)](https://github.com/user6811992/quarscope-re/stargazers)
 
-A **feature-rich, local-only AI agent harness** — OpenCode-class runtime, but
-offline-first: no cloud dependencies, no telemetry. Phases 1–5 complete
-(92/96 roadmap items), 384 modules, 791 tests, CI green.
+QuarScope RE is an **offline static-triage product** built on a feature-rich,
+local-only AI agent harness — OpenCode-class runtime, but offline-first: no cloud
+dependencies, no telemetry. Phases 1–5 complete (92/96 roadmap items), 384
+modules, 791 tests, CI green.
 
 > Status: v2.0.0 (see [ROADMAP.md](./ROADMAP.md)).
-> **Successor to [aegisai-next](https://github.com/user6811992/aegisai-next)** — that project is deprecated; all features have been ported here.
 > **Docs:** [docs/wiki.html](./docs/wiki.html).
 
 ## What a harness is here
@@ -49,8 +49,8 @@ The harness is the runtime that hosts an agent loop around a local LLM:
 ## Quick start
 
 ```bash
-git clone https://github.com/user6811992/aegisai-harness.git
-cd aegisai-harness
+git clone https://github.com/user6811992/quarscope-re.git
+cd quarscope-re
 git submodule update --init --recursive   # bundles the Aegis skill pack (22 skills)
 npm install
 npm start
